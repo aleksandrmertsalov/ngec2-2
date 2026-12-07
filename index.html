@@ -115,7 +115,7 @@ button,input,select{font:inherit;color:inherit}
 
   <div class="steps" id="steps">
     <article class="step" data-cam="all"><div class="card">
-      <h1>100 000 t Ethanol im Jahr: was kostet das?</h1>
+      <h1><span data-v="prod_h">100 000 t</span> Ethanol im Jahr: was kostet das?</h1>
       <p>Eine kontinuierliche Anlage vergärt Zucker mit Hefe zu Ethanol. Scrollen Sie durch die sechs Apparate. Jede Zahl wird live aus unserem Modell gerechnet; antippen zeigt ihre Quelle: <span class="tag">R</span> Literatur, <span class="tag">A</span> Annahme, <span class="tag">M</span> Messung.</p>
       <div class="kv">
         <div><span>Szenario</span><b data-v="scen"></b></div>
@@ -1177,6 +1177,7 @@ function vals(o) {
   const sc = scOf(p);
   put('scen', sc + ', ' + SCNAME[sc].replace(', ', ' ').replace(' Vol.-%', ' %'), 'scen');
   put('m_P10', fmt(p.m_P10 * p.hours / 1000, 0) + ' t/a', 'prod');
+  put('prod_h', fmt(p.m_P10 * p.hours / 1000, 0) + ' t', 'prod');
   if (!r) return V;
   const S = r.S, eth = S[10].P, c = r.costs;
   put('F', fmt(r.F, 1) + ' m³/h', 'F');
