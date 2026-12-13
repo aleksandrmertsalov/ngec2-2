@@ -157,10 +157,10 @@ button,input,select{font:inherit;color:inherit}
 
     <article class="step" data-cam="mem"><div class="card ours">
       <h2>Membranmodul, unser Modul</h2>
-      <p>Die Membran hält die Hefe zurück. Das Retentat (6) mit der Hefe geht zur Trocknung, das hefefreie Permeat (7) zur Destillation. Mit Zellrückführung fließt ein Teil der Hefe zurück in den Fermenter: Sie wächst dann langsamer als D (Gl. 3.39), und der Fermenter kann kleiner sein.</p>
+      <p>Die Membran hält die Hefe zurück. Das Retentat (6) mit der Hefe geht zur Trocknung, das hefefreie Permeat (9) zur Destillation. Mit Zellrückführung fließt ein Teil der Hefe zurück in den Fermenter: Sie wächst dann langsamer als D (Gl. 3.39), und der Fermenter kann kleiner sein.</p>
       <div class="kv">
         <div><span>Retentat ṁ₆</span><b data-v="m6"></b></div>
-        <div><span>Permeat ṁ₇</span><b data-v="m7"></b></div>
+        <div><span>Permeat ṁ₉</span><b data-v="m9"></b></div>
         <div><span>Strom ins Modul</span><b data-v="FR"></b></div>
         <div><span>Hefe im Rücklauf</span><b data-v="cXX"></b></div>
       </div>
@@ -170,11 +170,11 @@ button,input,select{font:inherit;color:inherit}
 
     <article class="step" data-cam="dry"><div class="card">
       <h2>Trocknung</h2>
-      <p>Das Retentat wird getrocknet. Trockenhefe (8) verlässt die Anlage, die Brüden (9) mit etwas Ethanol gehen in die Kolonne.</p>
+      <p>Das Retentat wird getrocknet. Trockenhefe (7) verlässt die Anlage, die Brüden (8) mit etwas Ethanol gehen in die Kolonne.</p>
       <div class="kv">
-        <div><span>Trockenhefe ṁ₈</span><b data-v="m8"></b></div>
-        <div><span>Brüden ṁ₉</span><b data-v="m9"></b></div>
-        <div><span>Ethanol in den Brüden</span><b data-v="P9"></b></div>
+        <div><span>Trockenhefe ṁ₇</span><b data-v="m7"></b></div>
+        <div><span>Brüden ṁ₈</span><b data-v="m8"></b></div>
+        <div><span>Ethanol in den Brüden</span><b data-v="P8"></b></div>
       </div>
       <div class="ctl-slot" data-ctl="p_yeast_t"></div>
       <div class="ctl-slot" data-ctl="R1"></div>
@@ -271,16 +271,37 @@ svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:r
 @media(min-width:900px){.ret{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 .ret h3{font-size:26px;margin:0 0 6px}
 .ret .fig{min-height:240px}
+.eco{border-top:2px solid var(--ink);padding-top:18px;margin-bottom:38px}
+.eco-h{margin:0 0 6px}
+.eco .kpis{margin-bottom:28px}
+.eco-h3{margin-top:22px!important;padding-top:16px;border-top:1px solid var(--line)}
+.wf{--nm:9.6em;--vl:4.6em;position:relative;gap:10px}
+.wf .row{grid-template-columns:var(--nm) minmax(0,1fr) var(--vl)}
+.wf .trk{height:24px}
+.wf .bx{position:absolute;top:0;bottom:0;border-radius:4px;min-width:2px}
+.wf .row.sum .nm,.wf .row.sum .val{font-weight:700}
+.wf .lim{position:absolute;top:16px;bottom:-4px;left:calc(var(--nm) + 10px);right:calc(var(--vl) + 10px);pointer-events:none}
+.wf .lim i{position:absolute;top:0;bottom:0;border-left:2px dashed var(--red)}
+.wf .lim b{position:absolute;top:-16px;font:600 13px/1 Barlow,sans-serif;color:var(--red);white-space:nowrap;translate:-50% 0}
+.wf{padding-top:22px}
+.pq{display:grid;grid-template-columns:auto auto;gap:8px 14px;align-items:center;justify-content:start;margin:6px 0 10px}
+.pq span{display:flex;align-items:center;gap:6px}
+.pq input{width:7.5em;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
+.eco-more{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 34px}
+@media(min-width:900px){.eco-more{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.eco-more h3{font-size:19px;margin:0 0 4px}
+.eco-more p{margin:0 0 12px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--mute)}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 details{border-top:1px solid var(--line);padding:12px 0}
+.cad{margin:8px 0 4px;padding-left:22px}.cad li{margin:6px 0}.todo{color:var(--mute)}
 summary{cursor:pointer;font:600 20px/1.3 "Barlow Semi Condensed",sans-serif;min-height:44px;display:flex;align-items:center}
 .cols{columns:2 22em;column-gap:40px}.cols p{margin:0 0 .8em;break-inside:avoid}
 footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:5.6em minmax(0,1fr) 4.2em}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.stack td.q{display:block;color:var(--mute)}.stack td.q::before{content:none}}
+@media(max-width:600px){.wf{--nm:7.4em;--vl:4.2em}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:5.6em minmax(0,1fr) 4.2em}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.stack td.q{display:block;color:var(--mute)}.stack td.q::before{content:none}}
 </style>
 <section class="band res" id="ergebnis"><div class="wrap">
   <h2 id="finding"></h2>
@@ -340,18 +361,63 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     <div class="fig"><svg id="retFig" role="img" aria-label="Fermentergröße mit und ohne Zellrückführung"></svg></div>
   </div>
 
+  <div class="eco" id="eco">
+    <h2 class="eco-h">Ökologische Betrachtung</h2>
+    <p class="lead" id="ecoLead"></p>
+    <div class="kpis">
+      <div><span>CO₂ je kg Produkt</span><b data-v="eco_kgP"></b><i data-v="eco_kgP_sub"></i></div>
+      <div><span>Treibhausgase je MJ</span><b data-v="eco_E"></b><i>Benzin: 94 g/MJ</i></div>
+      <div><span>Einsparung gegenüber Benzin</span><b data-v="eco_save"></b><i>neue Anlagen: mindestens 65 %</i></div>
+      <div><span>Vermiedene Emissionen</span><b data-v="eco_avoid"></b><i>t CO₂-Äq. pro Jahr</i></div>
+    </div>
+    <div class="two">
+      <div class="blk">
+        <h3 id="ghgT">Treibhausgasbilanz je MJ Ethanol</h3>
+        <p class="hint">Methode der EU-Richtlinie RED II: Jeder Balken beginnt, wo der vorige endet. Gestrichelt: höchstens 32,9 g/MJ, damit neue Anlagen 65 % einsparen.</p>
+        <div class="rows wf" id="ghgRows"></div>
+        <p class="rvlab" id="ghgBio"></p>
+        <div class="ctl-slot" data-ctl="ccr_pct"></div>
+      </div>
+      <div class="blk">
+        <h3>CO₂-Kosten</h3>
+        <p id="ecoCost"></p>
+        <div class="ctl-slot" data-ctl="include_co2_cost"></div>
+        <h3 class="eco-h3">CO₂ unserer KI-Prompts</h3>
+        <p class="hint">Aufgabe 2.7.3: Anzahl und Energie je Prompt sind Schätzungen, bitte eigene Zahlen eintragen.</p>
+        <div class="pq">
+          <label for="pqN">Prompts bisher</label><span><input type="number" id="pqN" inputmode="numeric" min="0" step="10" value="500"></span>
+          <label for="pqE" data-src="prompt">Energie je Prompt</label><span><input type="number" id="pqE" inputmode="decimal" min="0" step="0.1" value="3">Wh</span>
+        </div>
+        <p id="pqOut"></p>
+      </div>
+    </div>
+    <div class="eco-more">
+      <div><h3>Schlempe statt Abwasser</h3><p id="ecoPurge"></p></div>
+      <div><h3>Wasser</h3><p id="ecoWater"></p></div>
+      <div><h3>Melasse ist ein Nebenprodukt</h3><p>Für Melasse wird kein eigener Acker gebraucht. Sie fehlt aber dann in Futter und Hefeindustrie, und deren Ersatz verursacht indirekt Emissionen (ICCT). Diese indirekten Effekte sind hier nicht gerechnet.</p></div>
+    </div>
+  </div>
+
   <details><summary>Stromtabelle, alle 13 Ströme in kg/h</summary><div class="scroll"><table id="stab"></table></div></details>
+  <details open><summary>CAD-Modelle in Onshape</summary>
+    <!-- Onshape-Links: jeweils "Link folgt" durch <a href="https://cad.onshape.com/documents/...">Modell öffnen</a> ersetzen -->
+    <ul class="cad">
+      <li><b>Rührer</b>, vier Schrägblätter unter 45° mit Scheibe: <span class="todo">Link folgt</span></li>
+      <li><b>Membranmodul, Version 2</b>, Dead-End mit Schlauchtülle und Gewinde: <span class="todo">Link folgt</span></li>
+      <li><b>Membranmodul, Version 1</b>, Cross-Flow: <span class="todo">Link folgt</span></li>
+    </ul>
+  </details>
   <details open><summary>Annahmen und Quellen</summary><table id="atab" class="stack"></table></details>
   <details><summary>So wurde gerechnet</summary><div class="cols">
     <p>Der Fermenter ist ein kontinuierlicher Rührkessel im stationären Zustand. Monod-Kinetik liefert den Restzucker, die Pirt-Bilanz mit Produktbildung die Hefe, das Ethanol folgt über Y<sub>PX</sub>. CO₂ schließt die Stoffbilanz. Die Formeln stammen aus Chmiel, Bioprozesstechnik, Kapitel 3 (Gl. 3.15 bis 3.41).</p>
     <p>Die Anlage wird rückwärts ausgelegt: Das Produktziel (Standard 100 000 t/a, also 12 500 kg/h reines Ethanol) legt den Zulauf F fest. Die Rückführung des Sumpfwassers (Strom 12) wird als Tear-Stream iteriert, bis F und Strom 12 auf 10⁻¹² genau stehen.</p>
     <p>Prüfung: Massenbilanzen jedes Apparats schließen auf 10⁻¹⁵, Szenario B ohne Rückführung trifft die Handrechnung auf 0,07 %, Grenzfälle verhalten sich physikalisch richtig.</p>
     <p>Diese Seite rechnet mit einer JavaScript-Fassung des Python-Modells. Ein Autotest vergleicht beide in 1103 Fällen: 111 466 Zahlen, größte relative Abweichung 2·10⁻¹⁴. Die Seite zeigt also genau das geprüfte Modell.</p>
-    <p>Nicht im Modell: Investitionen außer dem Fermenter, Energie der Trocknung (grob 1,5 MJ je kg Ethanol zusätzlich), Strom für Rührwerke und Pumpen, Personal, Kühlung des Fermenters, Hemmung der Hefe durch angereicherte Nichtzucker. Erlöse aus Trockenhefe und CO₂ nur, wenn ein Preis gesetzt ist (Standard 0 €).</p>
+    <p>Nicht in den Kosten: Investitionen außer dem Fermenter, Energie der Trocknung und Strom für Rührwerke und Pumpen (beide nur in der Treibhausgasbilanz), Entsorgung oder Verwertung der Schlempe, Personal, Kühlung des Fermenters, Hemmung der Hefe durch angereicherte Nichtzucker. Erlöse aus Trockenhefe und CO₂ nur, wenn ein Preis gesetzt ist (Standard 0 €).</p>
   </div></details>
 </div></section>
 </main>
-<footer>Maschinenbauprojekt NGEC, RWTH Aachen, WS 2026/27. Modell und Seite: Prozesssimulation des Bioethanol-Prozesses; Kinetik nach Bazua &amp; Wilke (1990), Kosten des Fermenters nach NREL (Humbird et al. 2011).</footer>
+<footer>Maschinenbauprojekt NGEC, RWTH Aachen, WS 2026/27. Modell und Seite: Prozesssimulation des Bioethanol-Prozesses; Kinetik nach Warren, Hill &amp; Macdonald (1990) mit Daten von Bazua &amp; Wilke (1977), Kosten des Fermenters nach NREL (Humbird et al. 2011).</footer>
 
 <style>
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,10,20,.4);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -499,7 +565,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     p_water_m3: 4.0,        // €/m³ (R)
     p_co2_t: 88.0,          // €/t CO2 (R)
     include_co2_cost: false, // 2.7.2 опционально
-    p_yeast_t: 0.0,         // €/t сухих дрожжей (поток 8) при продаже как корм (A)
+    p_yeast_t: 0.0,         // €/t сухих дрожжей (поток 7) при продаже как корм (A)
     p_co2_sale_t: 0.0,      // €/t CO2 брожения при продаже, нетто (A)
     rho_W: 1000.0,          // kg/m³
     // удержание клеток мембранным модулем (Gl. 3.34–3.41, Abb. 3.7b)
@@ -517,6 +583,17 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     CEPCI_now: 797.9,       // CEPCI 2023 (R)
     i_rate: 0.10,           // 10 %/a (R: NREL)
     n_years: 30.0,          // 30 a (R: NREL)
+    // экология (2.7, расширение: ПГ на MJ по RED II)
+    LHV_EtOH: 27.0,         // MJ/kg (R: RED II)
+    E_F: 94.0,              // g CO2eq/MJ ископаемый эталон (R)
+    e_ec: 9.6,              // g/MJ выращивание свёклы (R/A)
+    e_td: 2.3,              // g/MJ транспорт (R)
+    ef_gas: 0.202,          // t CO2/MWh газа (R)
+    dry_MJ_kg: 3.0,         // MJ газа на kg испарённого (A)
+    el_kWh_t: 300.0,        // kWh/t этанола (R/A)
+    ef_el: 0.363,           // kg CO2/kWh Strommix 2024 (R: UBA)
+    ccr: 0.0,               // доля CO2 брожения, сжижаемая (A)
+    el_ccr: 0.1,            // kWh/kg сжиженного CO2 (A)
   });
 
   function params(over) {
@@ -712,14 +789,14 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     S[6].X = S[5].X;
     for (const k of ["W", "P", "S", "N"]) {
       S[6][k] = p.xi * S[5][k];
-      S[7][k] = (1.0 - p.xi) * S[5][k];
+      S[9][k] = (1.0 - p.xi) * S[5][k];
     }
     // сушка
-    for (const k of ["X", "S", "N"]) S[8][k] = S[6][k];
-    for (const k of ["W", "P"]) S[9][k] = S[6][k];
-    // дистилляция: питание = 7 (+ 9 при R1)
+    for (const k of ["X", "S", "N"]) S[7][k] = S[6][k];
+    for (const k of ["W", "P"]) S[8][k] = S[6][k];
+    // дистилляция: питание = 9 (+ 8 при R1)
     const feed = {};
-    for (const k of COMPS) feed[k] = S[7][k] + (p.R1 ? S[9][k] : 0.0);
+    for (const k of COMPS) feed[k] = S[9][k] + (p.R1 ? S[8][k] : 0.0);
     S[10].P = p.eta * feed.P;
     const m10 = S[10].P / W_D[p.purity];
     S[10].W = m10 - S[10].P;
@@ -753,6 +830,22 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     get steam() { return S_STEAM[this.p.purity] * this.S[10].P; }   // kg/h пара
     get Q() { return this.steam * this.p.dh_V; }                    // MJ/h
     get co2_total() { return this.S[4].C + this.steam * this.p.co2_per_steam; } // kg/h
+    get ghg() {   // g CO2eq/MJ по RED II; CO2 брожения биогенный, в E не входит
+      const p = this.p, S = this.S;
+      const MJ = S[10].P * p.LHV_EtOH;
+      const g = kg_h => kg_h * 1000.0 / MJ;
+      const parts = {
+        "Anbau": p.e_ec,
+        "Transport": p.e_td,
+        "Dampf": g(this.steam * p.co2_per_steam),
+        "Trocknung": g(total(S[8]) * p.dry_MJ_kg / 3.6 * p.ef_gas),
+        "Strom": g(S[10].P / 1000.0 * p.el_kWh_t * p.ef_el),
+        "CO2-Abscheidung": -g(p.ccr * S[4].C * (1.0 - p.el_ccr * p.ef_el)),
+      };
+      let E = 0;
+      for (const k of Object.keys(parts)) E += parts[k];
+      return { parts, E, saving: (p.E_F - E) / p.E_F, bio: g(S[4].C), avoided_t_a: (p.E_F - E) * MJ * p.hours / 1e6 };
+    }
 
     // возврат клеток (Gl. 3.35, 3.39)
     get F_R() { return this.p.retention ? this.F * (1.0 + this.p.alpha) : this.F; } // m³/h в модуль
@@ -796,7 +889,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
       const price = p.p_EtOH95 * (p.purity === 95 ? 1.0 : p.disc80);
       return {
         "Ethanol": this.S[10].P * price,
-        "Trockenhefe": total(this.S[8]) / 1000 * p.p_yeast_t,
+        "Trockenhefe": total(this.S[7]) / 1000 * p.p_yeast_t,
         "CO₂": this.S[4].C / 1000 * p.p_co2_sale_t,
       };
     }
@@ -823,12 +916,14 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
         "Substrat ṁ_1 [kg/h]": total(S[1]),
         "Zucker/EtOH [kg/kg]": S[3].S / S[10].P,
         "Produkt ṁ_10 [kg/h]": this.m10,
-        "Trockenhefe ṁ_8 [kg/h]": total(S[8]),
+        "Trockenhefe ṁ_7 [kg/h]": total(S[7]),
         "CO₂ Gärung [kg/h]": S[4].C,
         "Frischwasser ṁ_2 [kg/h]": S[2].W,
         "Dampf [kg/h]": this.steam,
         "Energie Dest. [MJ/kg EtOH]": this.Q / S[10].P,
         "CO₂ gesamt [kg/kg EtOH]": this.co2_total / S[10].P,
+        "THG [g CO₂eq/MJ]": this.ghg.E,
+        "THG-Einsparung [%]": this.ghg.saving * 100.0,
         "Kosten [€/kg Produkt]": this.cost_per_kg_product,
         "Kosten [€/kg EtOH]": this.cost_per_kg_EtOH,
         "Erlös [€/kg EtOH]": this.revenue / S[10].P,
@@ -918,15 +1013,15 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
   // -------------------------------------------------------------------------
   function checkBalances(r) {
     const S = r.S, p = r.p;
-    const out9 = p.R1 ? 0.0 : total(S[9]); // без R1 пары уходят из системы
+    const out8 = p.R1 ? 0.0 : total(S[8]); // без R1 пары уходят из системы
     const plant_in = total(S[1]) + total(S[2]);
-    const plant_out = total(S[4]) + total(S[8]) + total(S[10]) + total(S[13]) + out9;
+    const plant_out = total(S[4]) + total(S[7]) + total(S[10]) + total(S[13]) + out8;
     const units = {
       "Mischer": [total(S[1]) + total(S[2]) + total(S[12]), total(S[3])],
       "Fermenter": [total(S[3]), total(S[4]) + total(S[5])],
-      "Zellabtrennung": [total(S[5]), total(S[6]) + total(S[7])],
-      "Trocknung": [total(S[6]), total(S[8]) + total(S[9])],
-      "Destillation": [total(S[7]) + (p.R1 ? total(S[9]) : 0.0), total(S[10]) + total(S[11])],
+      "Zellabtrennung": [total(S[5]), total(S[6]) + total(S[9])],
+      "Trocknung": [total(S[6]), total(S[7]) + total(S[8])],
+      "Destillation": [total(S[9]) + (p.R1 ? total(S[8]) : 0.0), total(S[10]) + total(S[11])],
       "Splitter": [total(S[11]), total(S[12]) + total(S[13])],
       "Gesamtanlage": [plant_in, plant_out],
     };
@@ -969,12 +1064,12 @@ const SRC = {
   m_P10: ['A', 'Produktziel 100 000 t/a reines Ethanol bei 8000 h/a'],
   D: ['A', 'Verdünnungsrate, Stellgröße; Start 0,1 h⁻¹ (Doc 2.4)'],
   c_SF: ['A', 'Zucker im Zulauf, Stellgröße; Start 100 kg/m³'],
-  mu_max: ['R', 'µ_max = 0,427 h⁻¹, Bazua & Wilke, Biotechnol. Prog. 1990'],
-  K_S: ['R', 'K_S = 0,245 kg/m³, Bazua & Wilke 1990'],
+  mu_max: ['R', 'µ_max = 0,427 h⁻¹, Warren, Hill & Macdonald, Biotechnol. Prog. 1990, Daten: Bazua & Wilke 1977'],
+  K_S: ['R', 'K_S = 0,245 kg/m³, Warren, Hill & Macdonald 1990'],
   Y_XS_mu: ['A', 'Wahrer Biomasseertrag 0,84 kg/kg, Frage an den Coach'],
   Y_PX: ['A', 'Y_PX = 4,5 kg/kg, so gewählt, dass die Ethanolausbeute zum Literaturwert passt'],
   Y_PS: ['R', 'Stöchiometrie: 2 Ethanol je Glukose (0,511 kg/kg), 4 je Saccharose (0,538 kg/kg)'],
-  inh: ['R', 'Ethanolhemmung (1 − c_P/101,6)^1,95, Bazua & Wilke 1990'],
+  inh: ['R', 'Ethanolhemmung (1 − c_P/101,6)^1,95, Warren, Hill & Macdonald 1990'],
   xi: ['A', 'Split-Faktor: Flüssigkeitsanteil, der mit der Hefe ins Retentat geht'],
   eta: ['A', 'Kopfausbeute der Kolonne'],
   psi: ['A', 'Anteil des Sumpfs, der als Purge die Anlage verlässt'],
@@ -1000,6 +1095,20 @@ const SRC = {
   prod: ['A', 'Produktionsmenge frei wählbar zwischen Zörbig (≈ 80 000 t/a) und Zeitz (≈ 316 000 t/a); Standard 100 000 t/a'],
   p_yeast: ['A', 'Verkaufspreis der Trockenhefe als Futtermittel, nicht recherchiert; Standard 0 €/t'],
   p_co2s: ['A', 'Netto-Erlös für verflüssigtes CO₂ der Gärung (nach Verflüssigung), nicht recherchiert; Standard 0 €/t'],
+  E_F: ['R', 'Fossiler Vergleichswert 94 g CO₂-Äq./MJ, RED II (EU) 2018/2001, Anhang V C.19'],
+  red65: ['R', 'Mindestens 65 % Einsparung für Anlagen ab 2021, RED II Art. 29 Abs. 10'],
+  e_ec: ['R', 'Anbau Zuckerrübe 9,6 g/MJ, RED II Anhang V D, typischer Wert; für Melasse übernommen (A), für Glukose nur grobe Näherung'],
+  e_td: ['R', 'Transport und Verteilung 2,3 g/MJ, RED II Anhang V D'],
+  lhv: ['R', 'Heizwert Ethanol 27 MJ/kg, RED II Anhang III'],
+  dry: ['A', 'Trocknung: 3,0 MJ Erdgas je kg Verdampftes (2,26 MJ/kg Verdampfungsenthalpie, Wirkungsgrad 75 %), 0,202 t CO₂ je MWh Gas'],
+  el: ['R', 'Strom 300 kWh je t Ethanol: untere Grenze von 300–500 kWh/t für Zuckerrübe (DBFZ 2015); Melasse braucht keine Rübenverarbeitung (A)'],
+  efel: ['R', 'Strommix Deutschland 2024: 363 g CO₂/kWh (Umweltbundesamt)'],
+  ccr: ['A', 'Anteil des Gärungs-CO₂, der verflüssigt fossiles CO₂ ersetzt (RED II: Gutschrift e_ccr); Verflüssigung 0,1 kWh/kg (A). Zeitz verflüssigt so 100 000 t/a (CropEnergies)'],
+  bio: ['R', 'CO₂ aus Biomasse: Emissionsfaktor null im EU-ETS (MRR Art. 38), in RED II nicht gezählt'],
+  ghg: ['Modell', 'E = e_ec + e_td + e_p − e_ccr mit e_p aus Dampf, Trocknung und Strom; Einsparung = (94 − E)/94'],
+  co2kg: ['Modell', 'CO₂ der Gärung + Dampf, geteilt durch ṁ_10 (Produkt, nicht reines Ethanol)'],
+  prompt: ['R', 'Median-Textprompt Gemini 0,24 Wh (Google 2025), ChatGPT im Mittel 0,34 Wh (OpenAI); lange Prompts mit Dateien brauchen ein Vielfaches (A: 3 Wh)'],
+  vin: ['R', 'Melasseschlempe wird zu Vinasse eingedickt: Futtermittel, Dünger, Biogas (LFA MV; DBFZ 2015)'],
   F: ['Modell', 'F = ṁ_P,10 / (η · c_P): rückwärts aus dem Produktziel'],
   VR: ['Modell', 'V_R = F / D'],
   cS: ['Modell', 'Monod nach c_S aufgelöst: c_S = K_S·µ/(µ_max − µ), Gl. 3.21 und 3.41'],
@@ -1033,9 +1142,10 @@ const SL = {
   prod: ['Ethanol pro Jahr', 't/a', 80000, 316000, 1000, 0, 'prod'],
   p_yeast_t: ['Trockenhefe verkaufen', '€/t', 0, 1500, 10, 0, 'p_yeast'],
   p_co2_sale_t: ['CO₂ verkaufen, netto', '€/t', 0, 300, 5, 0, 'p_co2s'],
+  ccr_pct: ['CO₂ der Gärung verflüssigen', '%', 0, 100, 1, 0, 'ccr'],
 };
 const SW = {
-  inhibition: 'Ethanolhemmung (Bazua–Wilke)',
+  inhibition: 'Ethanolhemmung (Warren et al.)',
   R1: 'Brüden in die Kolonne (R1)',
   R2: 'Sumpfwasser zurück (R2)',
   retention: 'Zellrückführung über unser Membranmodul',
@@ -1071,9 +1181,10 @@ $('#prices').innerHTML = PR.map(([k, l, u, sc, s]) =>
 const Dhi = () => { const b = N.beta(st); return b > 0 ? Math.min(0.42 / b, 1.2) : 0.42; };
 const clampD = d => Math.min(Math.max(d, 0.02), Dhi());
 
-const gv = k => (k === 'prod' ? st.m_P10 * st.hours / 1000 : st[k]);
+const gv = k => (k === 'prod' ? st.m_P10 * st.hours / 1000 : k === 'ccr_pct' ? st.ccr * 100 : st[k]);
 function setP(k, v) {
   if (k === 'prod') { st.m_P10 = v * 1000 / st.hours; if (OPT) OPT.stale = true; schedule(); return; }
+  if (k === 'ccr_pct') { st.ccr = v / 100; schedule(); return; }
   if (k === 'retention' && v !== st.retention) {
     const mu = N.beta(st) * st.D;                // gleiche Wachstumsrate behalten
     st.retention = v;
@@ -1187,8 +1298,8 @@ function vals(o) {
   put('cP', fmt(r.fer.c_P, 1) + ' kg/m³', 'cP');
   put('mu', fmt(r.fer.mu, 3) + ' h⁻¹', 'mu');
   put('m1', tph(tot(S[1])), 'stream'); put('m2', tph(S[2].W), 'stream'); put('m12', tph(tot(S[12])), 'stream');
-  put('m4', tph(S[4].C), 'co2g'); put('m6', tph(tot(S[6])), 'stream'); put('m7', tph(tot(S[7])), 'stream');
-  put('m8', tph(tot(S[8])), 'stream'); put('m9', tph(tot(S[9])), 'stream'); put('P9', fmt(S[9].P, 0) + ' kg/h', 'stream');
+  put('m4', tph(S[4].C), 'co2g'); put('m6', tph(tot(S[6])), 'stream'); put('m9', tph(tot(S[9])), 'stream');
+  put('m7', tph(tot(S[7])), 'stream'); put('m8', tph(tot(S[8])), 'stream'); put('P8', fmt(S[8].P, 0) + ' kg/h', 'stream');
   put('m10', tph(tot(S[10])), 'stream'); put('m13', tph(tot(S[13])), 'stream');
   put('cN3', fmt(S[3].N / r.F, 0) + ' kg/m³', 'cN3');
   put('FR', fmt(r.F_R, 0) + ' m³/h', 'FR');
@@ -1205,6 +1316,12 @@ function vals(o) {
     : 'Marktpreis ' + fmt(p.p_EtOH95 * 789, 0) + ' €/m³' + (p.purity === 80 ? ', 80 % mit Abschlag' : ''), 'p_eth');
   put('profit', fmt(r.profit_year / 1e6, 1) + ' Mio €/a', 'profit');
   put('wsave', o.r0 ? tph(o.r0.S[2].W - S[2].W) : 'R2 aus', 'wsave');
+  const gh = r.ghg;
+  put('eco_kgP', fmt(r.co2_total / r.m10, 2) + ' kg/kg', 'co2kg');
+  put('eco_kgP_sub', 'davon aus der Gärung ' + fmt(S[4].C / r.m10, 2) + ' kg', 'co2g');
+  put('eco_E', fmt(gh.E, 1) + ' g/MJ', 'ghg');
+  put('eco_save', fmt(gh.saving * 100, 0) + ' %', 'ghg');
+  put('eco_avoid', fmt(gh.avoided_t_a / 1000, 0) + ' Tsd.', 'ghg');
   return V;
 }
 
@@ -1293,9 +1410,9 @@ function scene(o) {
     4: [[pos[pos.length - 1][0], 0, hf + .2], [pos[pos.length - 1][0], 0, hf + 3], [pos[pos.length - 1][0], -14, hf + 3], [pos[pos.length - 1][0], -14, 24]],
     5: [[fx1, 0, 1.4], [22.6, 0, 1.4]],
     6: [[28.4, 0, 2.6], [31.6, 0, 2.6]],
-    7: [[26, 2.2, .8], [26, 3.6, .8], [46, 3.6, .8], [46, 1.8, .8]],
-    8: [[37.5, 1.4, 1], [37.5, 5.4, .6]],
-    9: p.R1 ? [[35.6, 0, 4.4], [35.6, 0, 9.5], [44.2, 0, 9.5]] : [[35.6, 0, 4.4], [35.6, 0, 9.5], [35.6, -14, 9.5], [35.6, -14, 20]],
+    9: [[26, 2.2, .8], [26, 3.6, .8], [46, 3.6, .8], [46, 1.8, .8]],
+    7: [[37.5, 1.4, 1], [37.5, 5.4, .6]],
+    8: p.R1 ? [[35.6, 0, 4.4], [35.6, 0, 9.5], [44.2, 0, 9.5]] : [[35.6, 0, 4.4], [35.6, 0, 9.5], [35.6, -14, 9.5], [35.6, -14, 20]],
     10: [[46, 0, 22.4], [46, 0, 23.6], [48.2, 0, 23.6]],
     101: [[52.2, 0, 23.6], [53, 0, 23.6], [53, -5, 23.6], [53, -5, 5.4]],
     11: [[47.8, 0, .9], [56.3, 0, .9]],
@@ -1303,7 +1420,7 @@ function scene(o) {
     st: [[46, 8.5, 1.2], [46, 2.4, 1.2]],
     ret: [[23, 0, 5.6], [23, 0, hf + 2], [pos[pos.length - 1][0], 0, hf + 2], [pos[pos.length - 1][0], 0, hf + .4]],
   };
-  const pc = {ret: 'c-ret', 1: mol ? 'c-mel' : 'c-glc', 2: 'c-wat', 3: mol ? 'c-mel' : 'c-glc', 4: 'c-co2', 5: 'c-yst', 6: 'c-yst', 7: 'c-wat', 8: 'c-yst', 9: 'c-co2', 10: 'c-eth', 101: 'c-eth', 11: 'c-pur', 12: 'c-pur', 13: 'c-pur', st: 'c-st'};
+  const pc = {ret: 'c-ret', 1: mol ? 'c-mel' : 'c-glc', 2: 'c-wat', 3: mol ? 'c-mel' : 'c-glc', 4: 'c-co2', 5: 'c-yst', 6: 'c-yst', 7: 'c-yst', 8: 'c-co2', 9: 'c-wat', 10: 'c-eth', 101: 'c-eth', 11: 'c-pur', 12: 'c-pur', 13: 'c-pur', st: 'c-st'};
   const pp = (n, dashed) => { const d = pth(W[n]); G.pipes.push({n, d, pts: W[n]}); return pipe(d, pc[n], dashed); };
   if (p.R2) s += pp(12, true);
   // Rohstofftank + Mischer
@@ -1336,14 +1453,14 @@ function scene(o) {
   s += `<path d="${dd}" class="drum"/><path d="${dd}" class="drumh" transform="translate(0,-9)"/>`;
   for (const x of [34, 35.5, 37]) { const [a, b] = P(x, 0, 2.6); s += `<ellipse cx="${r1(a)}" cy="${r1(b)}" rx="7" ry="19" transform="rotate(30 ${r1(a)} ${r1(b)})" class="ring"/>`; }
   boxPts('dry', [[31, -2, 0], [39.5, 2, 0], [35, 0, 6], [37.5, 7, 0], [35.6, 0, 10]]);
-  s += pp(8) + isoBox(36.5, 5.4, 0, 38.6, 7.4, 1.6, 'bin');
-  s += pp(7);
+  s += pp(7) + isoBox(36.5, 5.4, 0, 38.6, 7.4, 1.6, 'bin');
+  s += pp(9);
   // Destillation
   s += pp('st');
   s += isoBox(45, 1.6, 0, 47, 3.2, 1.8, 'reb');
   s += tank({x: 46, y: 0, r: 1.8, h: 22, grp: 'col', wg: 'colw', id: 'col', win: [.07, .93], lvl: .04, liq: '#9fc3cf',
     innerSvg: (x0, x1, y0, y1) => { let t = ''; for (let i = 1; i < 12; i++) { const y = y0 + (y1 - y0) * i / 12; t += `<line x1="${r1(x0)}" y1="${r1(y)}" x2="${r1(x1)}" y2="${r1(y)}" class="tray"/><rect x="${r1(x0)}" y="${r1(y - 3)}" width="${r1(x1 - x0)}" height="3" class="trayl"/>`; } return t; }});
-  s += pp(9, p.R1) + pp(10);
+  s += pp(8, p.R1) + pp(10);
   const cd = pth([[48.2, 0, 23.6], [52.2, 0, 23.6]]);
   s += `<path d="${cd}" class="cond"/><path d="${cd}" class="drumh" transform="translate(0,-4)"/>`;
   s += pp(101);
@@ -1360,10 +1477,10 @@ function scene(o) {
   boxPts('fer', [[fx0 - 1, 0, 0], [fx1 + 1, 0, 0], [12, 0, hf + 3.5], [12, -2 * d - rf, 0]]);
   boxPts('mix', [[-11.5, -2, 0], [2.5, 5.5, 0], [-9, 0, 10.5]]);
   // Strom-Fahnen
-  const FL = {1: [0, .5], 2: [0, .55], 3: [0, .5], 4: [2, .5], 5: [0, .5], 6: [0, .5], 7: [1, .8], 8: [0, .6], 9: [1, .45], 10: [1, .5], 11: [0, .5], 12: [0, .6], 13: [0, .5]};
+  const FL = {1: [0, .5], 2: [0, .55], 3: [0, .5], 4: [2, .5], 5: [0, .5], 6: [0, .5], 7: [0, .6], 8: [1, .45], 9: [1, .8], 10: [1, .5], 11: [0, .5], 12: [0, .6], 13: [0, .5]};
   if (!p.R2) delete FL[12];
-  if (!p.R1) FL[9] = [2, .6];
-  for (const [n, [i, t]] of Object.entries(FL)) { const w = W[n]; const a = w[i], b = w[i + 1]; s += flag(n, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], n === '6' || n === '7'); }
+  if (!p.R1) FL[8] = [2, .6];
+  for (const [n, [i, t]] of Object.entries(FL)) { const w = W[n]; const a = w[i], b = w[i + 1]; s += flag(n, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], n === '6' || n === '9'); }
   { const w = W.ret, q = [(w[1][0] + w[2][0]) / 2, 0, w[1][2]]; s += p.retention ? flag('α', q, true) : '<g class="off">' + flag('α', q) + '</g>'; }
   // Beschriftung
   const lab = (t, g, q, ours) => { const [x, y] = P(...q); G.labs.push({t, x, y, g, ours}); };
@@ -1437,7 +1554,7 @@ function live(o, force) {
   }
   const stk = G.pipes.find(x => x.n === 4);
   if (stk) { const e = P(...stk.pts[stk.pts.length - 1]); for (let i = 0; i < 4; i++) s += `<circle class="puf" cx="${r1(e[0])}" cy="${r1(e[1])}" r="5" style="animation-delay:-${r1(i * .8)}s"/>`; }
-  const col = {1: 'var(--' + (st.substrate === 'molasses' ? 'mel' : 'glc') + ')', 2: 'var(--wat)', 3: 'var(--glc)', 5: 'var(--yst)', 6: 'var(--yst)', 7: 'var(--wat)', 9: '#fff', 10: 'var(--teal)', 101: 'var(--teal)', 11: 'var(--pur)', 12: 'var(--pur)', 13: 'var(--pur)', ret: '#f6a800', 8: 'var(--yst)'};
+  const col = {1: 'var(--' + (st.substrate === 'molasses' ? 'mel' : 'glc') + ')', 2: 'var(--wat)', 3: 'var(--glc)', 5: 'var(--yst)', 6: 'var(--yst)', 9: 'var(--wat)', 8: '#fff', 10: 'var(--teal)', 101: 'var(--teal)', 11: 'var(--pur)', 12: 'var(--pur)', 13: 'var(--pur)', ret: '#f6a800', 7: 'var(--yst)'};
   for (const pp of G.pipes) {
     if (!(pp.n in col)) continue;
     const L = pp.pts.reduce((a, q, i) => i ? a + Math.hypot(q[0] - pp.pts[i - 1][0], q[1] - pp.pts[i - 1][1], q[2] - pp.pts[i - 1][2]) : 0, 0);
@@ -1518,8 +1635,8 @@ function drawSankey() {
   if (!R || !R.r || !W) { s.innerHTML = ''; return; }
   const S = R.r.S, sm = W < 520;
   const ins = [[sm ? 'Substrat' : (st.substrate === 'molasses' ? 'Melasse' : 'Glukosesirup') + ' (1)', tot(S[1]), 'var(--' + (st.substrate === 'molasses' ? 'mel' : 'glc') + ')'], [sm ? 'Wasser (2)' : 'Frischwasser (2)', Math.max(0, S[2].W), 'var(--wat)']];
-  const outs = [[sm ? 'Ethanol' : 'Ethanolprodukt (10)', tot(S[10]), 'var(--teal)'], ['CO₂ (4)', S[4].C, 'var(--co2)'], [sm ? 'Hefe (8)' : 'Trockenhefe (8)', tot(S[8]), 'var(--yst)'], ['Purge (13)', tot(S[13]), 'var(--pur)']];
-  if (!st.R1) outs.push(['Brüden (9)', tot(S[9]), 'var(--co2)']);
+  const outs = [[sm ? 'Ethanol' : 'Ethanolprodukt (10)', tot(S[10]), 'var(--teal)'], ['CO₂ (4)', S[4].C, 'var(--co2)'], [sm ? 'Hefe (7)' : 'Trockenhefe (7)', tot(S[7]), 'var(--yst)'], ['Purge (13)', tot(S[13]), 'var(--pur)']];
+  if (!st.R1) outs.push(['Brüden (8)', tot(S[8]), 'var(--co2)']);
   const lw = sm ? 78 : 140, x0 = lw, x1 = W - lw - 10, xc = (x0 + x1) / 2 - 7, top = 56, bot = H - 12, gap = 14;
   const sIn = ins.reduce((a, q) => a + q[1], 0), sOut = outs.reduce((a, q) => a + q[1], 0), tot2 = Math.max(sIn, sOut);
   const k = (bot - top - gap * (outs.length - 1)) / tot2;
@@ -1683,7 +1800,7 @@ function drawRet() {
 }
 function G0(off, on) { const d = (on.profit_year - off.profit_year) / 1e6; return `Ergebnis: ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d), 2)} Mio €/a.`; }
 
-const SN = ['', 'Zucker/Melasse', 'Frischwasser', 'Zulauf', 'CO₂', 'Maische', 'Retentat', 'Permeat', 'Trockenhefe', 'Brüden', 'Ethanol', 'Sumpf', 'Sumpfwasser zurück', 'Purge'];
+const SN = ['', 'Zucker/Melasse', 'Frischwasser', 'Zulauf', 'CO₂', 'Maische', 'Retentat', 'Trockenhefe', 'Brüden', 'Permeat', 'Ethanol', 'Sumpf', 'Sumpfwasser zurück', 'Purge'];
 function drawTab() {
   const r = R.r;
   $('#stab').innerHTML = r ? `<thead><tr><th>Strom</th>${['Zucker', 'Wasser', 'Hefe', 'Ethanol', 'CO₂', 'Nichtzucker', 'Summe'].map(h => `<th class="n">${h}</th>`).join('')}</tr></thead><tbody>` +
@@ -1702,12 +1819,55 @@ function drawTab() {
     ['Fermenter-Investition', fmt(p.C_ref_usd, 0) + ' USD je 3785 m³', 'capex'], ['CEPCI heute', fmt(p.CEPCI_now, 1), 'cepci'], ['Annuität', '10 %, 30 a', 'crf'],
     ['Rücklaufverhältnis α', fmt(p.alpha, 2), 'alpha'], ['c_X,X/c_X', fmt(p.r_XX, 1), 'r_XX'],
     ['Trockenhefe, Verkaufspreis', fmt(p.p_yeast_t, 0) + ' €/t', 'p_yeast'], ['CO₂, Verkaufspreis netto', fmt(p.p_co2_sale_t, 0) + ' €/t', 'p_co2s'],
+    ['Fossiler Vergleichswert', fmt(p.E_F, 0) + ' g/MJ', 'E_F'], ['Mindesteinsparung neue Anlagen', '65 %', 'red65'], ['Heizwert Ethanol', fmt(p.LHV_EtOH, 0) + ' MJ/kg', 'lhv'],
+    ['Anbau e_ec', fmt(p.e_ec, 1) + ' g/MJ', 'e_ec'], ['Transport e_td', fmt(p.e_td, 1) + ' g/MJ', 'e_td'], ['Trocknung', fmt(p.dry_MJ_kg, 1) + ' MJ/kg', 'dry'],
+    ['Strom', fmt(p.el_kWh_t, 0) + ' kWh/t', 'el'], ['Strommix', fmt(p.ef_el * 1000, 0) + ' g/kWh', 'efel'], ['CO₂ verflüssigt', fmt(p.ccr * 100, 0) + ' %', 'ccr'],
+    ['CO₂ der Gärung', 'biogen, nicht gezählt', 'bio'], ['Energie je KI-Prompt', '0,24–0,34 Wh (kurz)', 'prompt'], ['Schlempe', 'Vinasse: Futter, Dünger, Biogas', 'vin'],
   ];
   $('#atab').innerHTML = '<thead><tr><th>Größe</th><th>Wert</th><th>Art</th><th>Quelle</th></tr></thead><tbody>' + A.map(([n, v, k]) => `<tr><td data-l="Größe"><b>${n}</b></td><td data-l="Wert" style="white-space:nowrap">${v}</td><td data-l="Art"><span class="tag">${SRC[k][0]}</span></td><td class="q">${SRC[k][1]}</td></tr>`).join('') + '</tbody>';
 }
 
+// ---------- Ökologie ----------
+const GH = [['Anbau', 'Anbau Zuckerrübe', 'e_ec'], ['Transport', 'Transport', 'e_td'], ['Dampf', 'Dampf Destillation', 'co2s'], ['Trocknung', 'Trocknung Hefe', 'dry'], ['Strom', 'Strom', 'el'], ['CO2-Abscheidung', 'CO₂ verflüssigt', 'ccr']];
+function drawEco() {
+  const box = $('#ghgRows'), r = R && R.r;
+  if (!r) { box.innerHTML = '<p class="hint">Keine stationäre Lösung.</p>'; for (const id of ['#ghgBio', '#ecoCost', '#pqOut', '#ecoPurge', '#ecoWater', '#ecoLead']) $(id).textContent = ''; return; }
+  const p = st, gh = r.ghg, lim = p.E_F * 0.35;
+  const items = GH.filter(([k]) => k !== 'CO2-Abscheidung' || p.ccr > 0);
+  let c = 0, lo = 0;
+  const seg = items.map(([k, n, s]) => { const v = gh.parts[k], a = c; if (k === 'Anbau' && p.substrate === 'glucose') n = 'Anbau (Näherung)'; c += v; lo = Math.min(lo, c); return [n, a, c, v, s]; });
+  lo = Math.min(lo, gh.E); lo = lo < 0 ? Math.floor(lo / 10) * 10 : 0;
+  const hi = 100, X = v => ((v - lo) / (hi - lo) * 100).toFixed(2);
+  const bar = (a, b, col, tt, s) => `<span class="bx" data-src="${s}" title="${tt}" style="left:${X(Math.min(a, b))}%;width:${(Math.abs(b - a) / (hi - lo) * 100).toFixed(2)}%;background:${col}"></span>`;
+  const row = (n, inner, v, cls = '') => `<div class="row${cls}"><div class="nm">${n}</div><div class="trk">${inner}</div><div class="val">${v}</div></div>`;
+  box.innerHTML = `<div class="lim"><i style="left:${X(lim)}%"></i><b style="left:${X(lim)}%">${fmt(lim, 1)} g/MJ</b></div>` +
+    seg.map(([n, a, b, v, s]) => row(n, bar(a, b, v < 0 ? '#f6a800' : 'var(--blue)', `${n}: ${fmt(v, 1)} g/MJ`, s), (v < 0 ? '−' : '') + fmt(Math.abs(v), 1))).join('') +
+    row('Unsere Anlage', bar(0, gh.E, 'var(--ink)', `Summe ${fmt(gh.E, 1)} g/MJ`, 'ghg'), fmt(gh.E, 1), ' sum') +
+    row('Benzin', bar(0, p.E_F, 'var(--co2)', `Fossiler Vergleichswert ${fmt(p.E_F, 0)} g/MJ`, 'E_F'), fmt(p.E_F, 0));
+  $('#ghgT').textContent = gh.E < 0 ? `Bilanz unter null: Das verflüssigte CO₂ ersetzt fossiles CO₂`
+    : gh.saving >= 0.65
+    ? `${fmt(gh.saving * 100, 0)} % weniger Treibhausgase als Benzin: Das reicht für neue Anlagen`
+    : `${fmt(gh.saving * 100, 0)} % weniger Treibhausgase als Benzin: knapp unter der Grenze von 65 %`;
+  const E0 = gh.E - gh.parts['CO2-Abscheidung'], need = (E0 - lim) / (gh.bio * (1 - p.el_ccr * p.ef_el)) * 100;
+  $('#ghgBio').innerHTML = `Werte in g CO₂-Äq. je MJ Ethanol. Nicht gezählt: <b>${fmt(gh.bio, 0)} g/MJ</b> CO₂ aus der Gärung. Diesen Kohlenstoff hat die Rübe im selben Jahr aus der Luft geholt (biogen).` +
+    (need > p.ccr * 100 && need <= 100 ? ` Schon ${fmt(Math.ceil(need), 0)} % davon verflüssigt und verkauft bringen die Anlage über 65 %.` : '');
+  const h = p.hours, eth = r.S[10].P;
+  const fosT = r.steam * p.co2_per_steam * h / 1000, bioT = r.S[4].C * h / 1000;
+  $('#ecoCost').innerHTML = `Fossiles CO₂ entsteht im Dampfkessel: ${fmt(fosT / 1000, 1)} Tsd. t im Jahr, also ${fmt(fosT * p.p_co2_t / 1e6, 2)} Mio € bei ${fmt(p.p_co2_t, 0)} €/t. Dieser Betrag steckt schon im Dampfpreis. ` +
+    `Das CO₂ der Gärung (${fmt(bioT / 1000, 0)} Tsd. t im Jahr) ist biogen und im Emissionshandel frei; müsste man es bezahlen, kostete es ${fmt(bioT * p.p_co2_t / 1e6, 1)} Mio € im Jahr, ${fmt(r.S[4].C * p.p_co2_t / 1000 / eth, 2)} € je kg Ethanol.`;
+  const nP = Math.max(0, parseFloat($('#pqN').value) || 0), eP = Math.max(0, parseFloat(String($('#pqE').value).replace(',', '.')) || 0);
+  const kWh = nP * eP / 1000, kg = kWh * p.ef_el, sec = kg / (r.steam * p.co2_per_steam / 3600);
+  $('#pqOut').innerHTML = `${fmt(nP, 0)} Prompts × ${fmt(eP, eP < 1 ? 2 : 1)} Wh = <b>${fmt(kWh, 1)} kWh</b>, mit dem deutschen Strommix (363 g/kWh) etwa <b>${fmt(kg, kg < 10 ? 1 : 0)} kg CO₂</b>. ` +
+    `So viel fossiles CO₂ gibt der Dampfkessel unserer Anlage in ${sec < 60 ? fmt(sec, sec < 10 ? 1 : 0) + ' Sekunden' : fmt(sec / 60, 1) + ' Minuten'} ab.`;
+  const pu = r.S[13], puN = pu.N / 1000;
+  $('#ecoPurge').innerHTML = `Der Purge (13) führt ${tph(tot(pu))} ab, darin ${fmt(puN, 1)} t/h Nichtzucker der Melasse. So darf er nicht ins Abwasser. In der Praxis wird die Melasseschlempe zu Vinasse eingedickt und als Futter oder Kalidünger verkauft oder zu Biogas vergoren. Mit Biogas aus der Schlempe steigt die Einsparung nach RED II deutlich. Kosten und Erlöse dafür sind nicht im Modell.`;
+  $('#ecoWater').innerHTML = `Frischwasser: ${tph(r.S[2].W)}, also ${fmt(r.S[2].W / eth, 1)} kg je kg Ethanol. ` + (p.R2 ? `Die Rückführung des Sumpfwassers spart ${VAL.wsave ? VAL.wsave[0] : '–'}.` : 'Die Rückführung R2 ist aus.');
+  $('#ecoLead').textContent = `Aufgabe 2.7 (optional), erweitert um eine Treibhausgasbilanz nach RED II. ${SCNAME[scOf(p)]}, ${fmt(gv('prod'), 0)} t/a.`;
+}
+for (const id of ['#pqN', '#pqE']) $(id).addEventListener('input', () => { dirty.add('ghgRows'); drawVisible(); });
+
 // ---------- Hauptschleife ----------
-const DRAW = {costRows: drawCost, sankey: drawSankey, be: drawBE, opt: drawOpt, fchart: drawFer, retFig: drawRet, atab: drawTab};
+const DRAW = {costRows: drawCost, sankey: drawSankey, be: drawBE, opt: drawOpt, fchart: drawFer, retFig: drawRet, atab: drawTab, ghgRows: drawEco};
 const vis = new Set(), dirty = new Set(Object.keys(DRAW));
 function drawVisible() { for (const id of dirty) if (vis.has(id)) { dirty.delete(id); DRAW[id](); } }
 const visIO = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) vis.add(e.target.id); else vis.delete(e.target.id); } drawVisible(); }, {rootMargin: '150px'});
@@ -1726,6 +1886,7 @@ function update() {
   else if (r.S[2].W < 0) msg = 'Frischwasser < 0: Die Rückführung bringt mehr Wasser als gebraucht. ψ erhöhen.';
   else if (st.D > .9 * N.Dmax(st)) msg = `Nahe an der Auswaschung (D_max = ${fmt(N.Dmax(st), 3)} h⁻¹): Restzucker steigt.`;
   w.textContent = msg; w.classList.toggle('on', !!msg);
+  for (const el of $$('[data-v=eco_save]')) el.classList.toggle('neg', !!r && r.ghg.saving < 0.65), el.classList.toggle('pos', !!r && r.ghg.saving >= 0.65);
   const pf = $$('[data-v=profit]');
   for (const el of pf) el.classList.toggle('neg', !!r && r.profit_year < 0), el.classList.toggle('pos', !!r && r.profit_year >= 0);
   if (themeDirty) { CV = {}; lastScene = ''; lastHall = ''; themeDirty = false; for (const id of Object.keys(DRAW)) dirty.add(id); }
@@ -1745,7 +1906,7 @@ function update() {
     $('#findsub').textContent = `${SCNAME[cur]}, ${fmt(gv('prod'), 0)} t/a, D = ${fmt(st.D, 3)} h⁻¹, c_SF = ${fmt(st.c_SF, 0)} kg/m³${st.inhibition ? ', mit Ethanolhemmung' : ''}${st.retention ? ', mit Zellrückführung' : ''}. ` +
       (cop ? `Nebenprodukte: Trockenhefe ${fmt(st.p_yeast_t, 0)} €/t, CO₂ ${fmt(st.p_co2_sale_t, 0)} €/t (Annahmen).`
            : 'Verkauft wird nur Ethanol. Ohne Erlöse aus Nebenprodukten dreht kein Hebel des Modells das Vorzeichen; weiter unten lassen sich Trockenhefe und CO₂ verkaufen.');
-    const yt = tot(r.S[8]) / 1000, ct = r.S[4].C / 1000;
+    const yt = tot(r.S[7]) / 1000, ct = r.S[4].C / 1000;
     const beY = (r.cost_total - rp.Ethanol - rp['CO₂']) / yt, beC = (r.cost_total - rp.Ethanol - rp.Trockenhefe) / ct;
     $('#copSub').textContent = `Die Anlage gibt ${fmt(yt, 1)} t/h Trockenhefe und ${fmt(ct, 1)} t/h CO₂ ab. Gewinnschwelle allein über die Hefe: ${beY > 0 ? fmt(beY, 0) + ' €/t' : 'nicht mehr nötig'}; allein über CO₂: ${beC > 0 ? fmt(beC, 0) + ' €/t' : 'nicht mehr nötig'}. Beide Preise sind nicht recherchiert (A), Standard 0 €.`;
   } else { $('#finding').textContent = 'Keine stationäre Lösung'; $('#findsub').textContent = $('#warn').textContent; $('#copSub').textContent = ''; }
