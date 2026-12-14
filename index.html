@@ -59,6 +59,7 @@ button,input,select{font:inherit;color:inherit}
     <button class="chip" data-sc="B">B<span>Glukose 95 %</span></button>
     <button class="chip" data-sc="C">C<span>Melasse 80 %</span></button>
     <button class="chip" data-sc="D">D<span>Melasse 95 %</span></button>
+    <button class="chip" data-sc="M">M<span>Unsere Melasse</span></button>
   </div>
   <button class="pbtn" id="openP" aria-controls="drawer">Parameter</button>
 </header>
@@ -316,7 +317,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
 
   <div class="two">
     <div class="blk">
-      <h3 id="costT">Kosten je kg Ethanol in allen vier Szenarien</h3>
+      <h3 id="costT">Kosten je kg Ethanol in allen Szenarien</h3>
       <p class="hint">Mit Ihren Einstellungen gerechnet. Der schwarze Strich ist der Erlös.</p>
       <div class="legend" id="costLeg"></div>
       <div class="rows" id="costRows"></div>
@@ -414,7 +415,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     <p>Der Fermenter ist ein kontinuierlicher Rührkessel im stationären Zustand. Monod-Kinetik liefert den Restzucker, die Pirt-Bilanz mit Produktbildung die Hefe, das Ethanol folgt über Y<sub>PX</sub>. CO₂ schließt die Stoffbilanz. Die Formeln stammen aus Chmiel, Bioprozesstechnik, Kapitel 3 (Gl. 3.15 bis 3.41).</p>
     <p>Die Anlage wird rückwärts ausgelegt: Das Produktziel (Standard 100 000 t/a, also 12 500 kg/h reines Ethanol) legt den Zulauf F fest. Die Rückführung des Sumpfwassers (Strom 12) wird als Tear-Stream iteriert, bis F und Strom 12 auf 10⁻¹² genau stehen.</p>
     <p>Prüfung: Massenbilanzen jedes Apparats schließen auf 10⁻¹⁵, Szenario B ohne Rückführung trifft die Handrechnung auf 0,07 %, Grenzfälle verhalten sich physikalisch richtig.</p>
-    <p>Diese Seite rechnet mit einer JavaScript-Fassung des Python-Modells. Ein Autotest vergleicht beide in 1103 Fällen: 121 318 Zahlen, größte relative Abweichung 2·10⁻¹⁴. Die Seite zeigt also genau das geprüfte Modell.</p>
+    <p>Diese Seite rechnet mit einer JavaScript-Fassung des Python-Modells. Ein Autotest vergleicht beide in 1182 Fällen: 132 271 Zahlen, größte relative Abweichung 2·10⁻¹⁴. Die Seite zeigt also genau das geprüfte Modell.</p>
     <p>Nicht in den Kosten: Investitionen außer dem Fermenter, Energie der Trocknung und Strom für Rührwerke und Pumpen (beide nur in der Treibhausgasbilanz), Entsorgung oder Verwertung der Schlempe, Personal, Kühlung des Fermenters, Hemmung der Hefe durch angereicherte Nichtzucker. Erlöse aus Trockenhefe und CO₂ nur, wenn ein Preis gesetzt ist (Standard 0 €).</p>
   </div></details>
 </div></section>
@@ -617,14 +618,18 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
 
   const SCENARIOS = {
     A: ["glucose", 80], B: ["glucose", 95],
-    C: ["molasses", 80], D: ["molasses", 95],
+    C: ["molasses", 80], D: ["molasses", 95], M: ["molasses", 95],
   };
+  // Eigene Gärung (M): vergärbarer Zucker unserer Melasse = 0,177 / 0,483 ≈ 0,37 (siehe ngec_model.py)
+  const X_S_MEL_M = 0.37;
 
-  /** Szenarien A–D aus Tabelle 1 des Aufgabenblatts. */
+  /** Szenarien A–D aus Tabelle 1 des Aufgabenblatts; M = D mit unserer gemessenen Melasse. */
   function scenario(name, over) {
     const base = SCENARIOS[name];
     if (!base) throw new Error("Unbekanntes Szenario: " + name);
-    return params(Object.assign({ substrate: base[0], purity: base[1] }, over || {}));
+    const b = { substrate: base[0], purity: base[1] };
+    if (name === "M") b.x_S_mel = X_S_MEL_M;
+    return params(Object.assign(b, over || {}));
   }
 
   // -------------------------------------------------------------------------
@@ -1034,7 +1039,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
 
   return {
     M_GLC, M_SUC, M_ETOH, M_CO2, Y_PS_GLC, Y_PS_SUC, Y_CP,
-    W_D, S_STEAM, COMPS, DEFAULTS, SCENARIOS,
+    W_D, S_STEAM, COMPS, DEFAULTS, SCENARIOS, X_S_MEL_M,
     pysum, params, scenario, Y_PS, beta, monod, denom, fermenter, Dmax, Dopt,
     zero, total, solve, streams, Result, WashoutError, RetentionError, checkBalances,
     optimize, optimizeGen,
@@ -1054,15 +1059,18 @@ const fmt = (x, d = 0) => {
   return f.format(x).replace('-', '−').replace(/\./g, '\u202f');
 };
 const tot = N.total;
-const SCN = {A: ['glucose', 80], B: ['glucose', 95], C: ['molasses', 80], D: ['molasses', 95]};
-const SCNAME = {A: 'Glukose, 80 Vol.-%', B: 'Glukose, 95 Vol.-%', C: 'Melasse, 80 Vol.-%', D: 'Melasse, 95 Vol.-%'};
+const SCN = {A: ['glucose', 80], B: ['glucose', 95], C: ['molasses', 80], D: ['molasses', 95], M: ['molasses', 95]};
+const SCNAME = {A: 'Glukose, 80 Vol.-%', B: 'Glukose, 95 Vol.-%', C: 'Melasse, 80 Vol.-%', D: 'Melasse, 95 Vol.-%', M: 'Unsere Melasse, 95 Vol.-%'};
+const SCS = 'ABCDM';
 const DEF = N.scenario('D');
 let st = Object.assign({}, DEF);
-const scOf = p => (p.substrate === 'glucose' ? (p.purity === 80 ? 'A' : 'B') : (p.purity === 80 ? 'C' : 'D'));
+const isM = p => Math.abs(p.x_S_mel - N.X_S_MEL_M) < 1e-9;
+const scOf = p => (p.substrate === 'glucose' ? (p.purity === 80 ? 'A' : 'B') : (p.purity === 80 ? 'C' : (isM(p) ? 'M' : 'D')));
 
 // ---------- Quellen (R Literatur, A Annahme, M Messung, Modell) ----------
 const SRC = {
-  scen: ['A', 'Szenarien A–D aus Tabelle 1 der Aufgabenstellung'],
+  scen: ['A', 'Szenarien A–D aus Tabelle 1 der Aufgabenstellung; M wie D, aber mit dem vergärbaren Zuckeranteil unserer Melasse'],
+  xmelM: ['M', 'Eigene Gärung, Aräometer: Zucker-Maische 1,060 → 0,990, also 0,483 g Ethanol je g Zucker; Melasse-Maische 1,065 → 1,020, also 0,177 g je g Melasse. Vergärbar: 0,177 / 0,483 ≈ 37 % (Etikett 57 % Zucker). Rest zählt als Nichtzucker.'],
   m_P10: ['A', 'Produktziel 100 000 t/a reines Ethanol bei 8000 h/a'],
   D: ['A', 'Verdünnungsrate, Stellgröße; Start 0,1 h⁻¹ (Doc 2.4)'],
   c_SF: ['A', 'Zucker im Zulauf, Stellgröße; Start 100 kg/m³'],
@@ -1194,6 +1202,7 @@ function setP(k, v) {
     if (b > 0) st.D = clampD(mu / b);
   } else {
     st[k] = v;
+    if (k === 'purity' && v === 80) st.x_S_mel = DEF.x_S_mel;   // M gibt es nur mit 95 Vol.-%
     if (k === 'alpha' || k === 'r_XX') st.D = clampD(st.D);
   }
   if (OPT) OPT.stale = true;
@@ -1209,7 +1218,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-seg]');
   if (b) { const k = b.dataset.seg; setP(k, k === 'purity' ? +b.dataset.val : b.dataset.val); return; }
   const c = e.target.closest('[data-sc]');
-  if (c) { const [s, p] = SCN[c.dataset.sc]; st.substrate = s; st.purity = p; if (OPT) OPT.stale = true; schedule(); }
+  if (c) { const n = c.dataset.sc, [s, p] = SCN[n]; st.substrate = s; st.purity = p; st.x_S_mel = n === 'M' ? N.X_S_MEL_M : DEF.x_S_mel; if (OPT) OPT.stale = true; schedule(); }
 });
 $('#reset').onclick = () => { st = Object.assign({}, DEF); OPT = null; schedule(); };
 const drawer = $('#drawer'), scrim = $('#scrim');
@@ -1280,15 +1289,15 @@ function compute() {
 }
 function ensureSc() {
   if (R.sc) return R.sc;
-  const rest = Object.assign({}, st), sc = {}; delete rest.substrate; delete rest.purity;
-  for (const n of 'ABCD') { try { sc[n] = N.solve(N.scenario(n, rest)); } catch (e) { sc[n] = null; } }
+  const rest = Object.assign({}, st), sc = {}; delete rest.substrate; delete rest.purity; delete rest.x_S_mel;
+  for (const n of SCS) { try { sc[n] = N.solve(N.scenario(n, rest)); } catch (e) { sc[n] = null; } }
   return (R.sc = sc);
 }
 const tph = x => fmt(x / 1000, 1) + ' t/h';
 function vals(o) {
   const V = {}, r = o.r, p = st, put = (k, t, s) => { V[k] = [t, s]; };
   const sc = scOf(p);
-  put('scen', sc + ', ' + SCNAME[sc].replace(', ', ' ').replace(' Vol.-%', ' %'), 'scen');
+  put('scen', sc + ', ' + SCNAME[sc].replace(', ', ' ').replace(' Vol.-%', ' %'), sc === 'M' ? 'xmelM' : 'scen');
   put('m_P10', fmt(p.m_P10 * p.hours / 1000, 0) + ' t/a', 'prod');
   put('prod_h', fmt(p.m_P10 * p.hours / 1000, 0) + ' t', 'prod');
   if (!r) return V;
@@ -1621,7 +1630,7 @@ function drawCost() {
   $('#costLeg').innerHTML = items.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join('');
   const mx = Math.max(...ok.map(r => Math.max(r.cost_total, r.revenue) / r.S[10].P)) * 1.06;
   const cur = scOf(st);
-  rows.innerHTML = 'ABCD'.split('').map(n => {
+  rows.innerHTML = SCS.split('').map(n => {
     const r = sc[n];
     if (!r) return `<div class="row"><div class="nm">${n}</div><div class="hint">Auswaschung</div><div></div></div>`;
     const e = r.S[10].P;
@@ -1663,10 +1672,10 @@ function drawSankey() {
 
 function beLines() {
   const out = {};
-  for (const n of 'ABCD') {
+  for (const n of SCS) {
     const r = ensureSc()[n]; if (!r) continue;
     const sug = r.S[1].S / 1000, other = r.cost_total - r.costs.Substrat - (r.revenue - r.revenue_parts.Ethanol), f = (n === 'A' || n === 'C') ? st.disc80 : 1, e = r.S[10].P * f / 789;
-    const px = SCN[n][0] === 'glucose' ? st.p_glc_usd_t * st.eur_per_usd : st.p_mel_t / st.x_S_mel;
+    const px = SCN[n][0] === 'glucose' ? st.p_glc_usd_t * st.eur_per_usd : st.p_mel_t / (n === 'M' ? N.X_S_MEL_M : DEF.x_S_mel);
     out[n] = {be: x => (sug * x + other) / e, px};
   }
   return out;
@@ -1686,7 +1695,7 @@ function drawBE() {
   g += `<line x1="${m.l}" x2="${W - m.r}" y1="${r1(Y(pe))}" y2="${r1(Y(pe))}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${m.l + 6}" y="${r1(Y(pe) - 6)}" class="halo" fill="var(--red)" style="fill:var(--red)">Markt ${fmt(pe, 0)} €/m³</text>`;
   const ends = [];
   for (const n of ks) {
-    const c = SCN[n][0] === 'glucose' ? 'var(--glc)' : 'var(--mel)', da = SCN[n][1] === 80 ? ' stroke-dasharray="7 5"' : '', cur = n === scOf(st);
+    const c = SCN[n][0] === 'glucose' ? 'var(--glc)' : 'var(--mel)', da = n === 'M' ? ' stroke-dasharray="1 6" stroke-linecap="round"' : SCN[n][1] === 80 ? ' stroke-dasharray="7 5"' : '', cur = n === scOf(st);
     const yEnd = Math.min(L[n].be(xm), ym), xEnd = L[n].be(xm) > ym ? (ym - L[n].be(0)) / (L[n].be(xm) - L[n].be(0)) * xm : xm;
     g += `<line x1="${r1(X(0))}" y1="${r1(Y(L[n].be(0)))}" x2="${r1(X(xEnd))}" y2="${r1(Y(yEnd))}" stroke="${c}" stroke-width="${cur ? 3.2 : 2}"${da}/>`;
     g += `<circle cx="${r1(X(L[n].px))}" cy="${r1(Y(pe))}" r="5" fill="${c}" stroke="var(--bg)" stroke-width="2"/><circle cx="${r1(X(L[n].px))}" cy="${r1(Y(L[n].be(L[n].px)))}" r="4" fill="var(--bg)" stroke="${c}" stroke-width="2"/>`;
@@ -1696,7 +1705,7 @@ function drawBE() {
   for (let i = 1; i < ends.length; i++) if (Math.abs(ends[i].y - ends[i - 1].y) < 15 && Math.abs(ends[i].x - ends[i - 1].x) < 20) ends[i].y = ends[i - 1].y + 15;
   for (const e of ends) g += `<text x="${r1(Math.min(e.x + 6, W - m.r + 12))}" y="${r1(Math.max(e.y + 4, m.t + 10))}" class="halo" style="font-weight:600">${e.n}</text>`;
   s.innerHTML = res(g);
-  $('#beLeg').innerHTML = `<span><i style="background:var(--glc)"></i>Glukose</span><span><i style="background:var(--mel)"></i>Melasse</span><span>durchgezogen 95 Vol.-%, gestrichelt 80 Vol.-%</span>`;
+  $('#beLeg').innerHTML = `<span><i style="background:var(--glc)"></i>Glukose</span><span><i style="background:var(--mel)"></i>Melasse</span><span>durchgezogen 95 Vol.-%, gestrichelt 80 Vol.-%, gepunktet unsere Melasse</span>`;
   const cur = scOf(st);
   if (L[cur]) $('#beT').textContent = `Szenario ${cur} trägt sich erst ab ${fmt(L[cur].be(L[cur].px), 0)} €/m³ Ethanol, der Markt zahlt ${fmt(pe, 0)}`;
 }
@@ -1814,7 +1823,7 @@ function drawTab() {
     ['Y_PX', fmt(p.Y_PX, 1) + ' kg/kg', 'Y_PX'], ['Y_PS', fmt(N.Y_PS(p), 3) + ' kg/kg', 'Y_PS'], ['Ethanolhemmung', p.inhibition ? 'an' : 'aus', 'inh'],
     ['D', fmt(p.D, 3) + ' h⁻¹', 'D'], ['c_SF', fmt(p.c_SF, 0) + ' kg/m³', 'c_SF'], ['ξ', fmt(p.xi, 3), 'xi'], ['η', fmt(p.eta, 3), 'eta'], ['ψ', fmt(p.psi, 2), 'psi'],
     ['Massenanteil Ethanol im Produkt', fmt(N.W_D[p.purity], 3), 'wD'], ['Dampf je kg Ethanol', fmt(N.S_STEAM[p.purity], 1) + ' kg/kg', 'steam'], ['Δh_V', fmt(p.dh_V, 2) + ' MJ/kg', 'dh'],
-    ['CO₂ je t Dampf', fmt(p.co2_per_steam, 3) + ' t/t', 'co2s'], ['Melasse-Zusammensetzung', '45 / 20 / 35 %', 'xmel'],
+    ['CO₂ je t Dampf', fmt(p.co2_per_steam, 3) + ' t/t', 'co2s'], ['Melasse: Zucker / Wasser / Nichtzucker', `${fmt(p.x_S_mel * 100, 0)} / ${fmt(p.x_W_mel * 100, 0)} / ${fmt((1 - p.x_S_mel - p.x_W_mel) * 100, 0)} %`, isM(p) ? 'xmelM' : 'xmel'],
     ['Glukosesirup', fmt(p.p_glc_usd_t, 0) + ' USD/t', 'p_glc'], ['Melasse', fmt(p.p_mel_t, 2) + ' €/t', 'p_mel'], ['Ethanol 95 Vol.-%', fmt(p.p_EtOH95 * 789, 0) + ' €/m³', 'p_eth'],
     ['Preis 80 Vol.-%', fmt(p.disc80 * 100, 0) + ' % von 95', 'disc80'], ['Dampf', fmt(p.p_steam_t, 0) + ' €/t', 'p_steam'], ['Wasser', fmt(p.p_water_m3, 2) + ' €/m³', 'p_water'],
     ['CO₂-Zertifikat', fmt(p.p_co2_t, 0) + ' €/t', 'p_co2'], ['Wechselkurs', fmt(p.eur_per_usd, 3) + ' €/USD', 'fx'],
