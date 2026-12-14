@@ -325,6 +325,8 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
         <p class="hint" id="copSub"></p>
         <div class="ctl-slot" data-ctl="p_yeast_t"></div>
         <div class="ctl-slot" data-ctl="p_co2_sale_t"></div>
+        <div class="optbar"><button class="btn" id="mpBtn" type="button">Marktpreise einsetzen</button><button class="btn ghost" id="mpBtn2" type="button">mit eigener CO₂-Verflüssigung</button></div>
+        <p class="rvlab" id="mpInfo"></p>
       </div>
     </div>
     <div class="blk">
@@ -412,7 +414,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     <p>Der Fermenter ist ein kontinuierlicher Rührkessel im stationären Zustand. Monod-Kinetik liefert den Restzucker, die Pirt-Bilanz mit Produktbildung die Hefe, das Ethanol folgt über Y<sub>PX</sub>. CO₂ schließt die Stoffbilanz. Die Formeln stammen aus Chmiel, Bioprozesstechnik, Kapitel 3 (Gl. 3.15 bis 3.41).</p>
     <p>Die Anlage wird rückwärts ausgelegt: Das Produktziel (Standard 100 000 t/a, also 12 500 kg/h reines Ethanol) legt den Zulauf F fest. Die Rückführung des Sumpfwassers (Strom 12) wird als Tear-Stream iteriert, bis F und Strom 12 auf 10⁻¹² genau stehen.</p>
     <p>Prüfung: Massenbilanzen jedes Apparats schließen auf 10⁻¹⁵, Szenario B ohne Rückführung trifft die Handrechnung auf 0,07 %, Grenzfälle verhalten sich physikalisch richtig.</p>
-    <p>Diese Seite rechnet mit einer JavaScript-Fassung des Python-Modells. Ein Autotest vergleicht beide in 1103 Fällen: 111 466 Zahlen, größte relative Abweichung 2·10⁻¹⁴. Die Seite zeigt also genau das geprüfte Modell.</p>
+    <p>Diese Seite rechnet mit einer JavaScript-Fassung des Python-Modells. Ein Autotest vergleicht beide in 1103 Fällen: 121 318 Zahlen, größte relative Abweichung 2·10⁻¹⁴. Die Seite zeigt also genau das geprüfte Modell.</p>
     <p>Nicht in den Kosten: Investitionen außer dem Fermenter, Energie der Trocknung und Strom für Rührwerke und Pumpen (beide nur in der Treibhausgasbilanz), Entsorgung oder Verwertung der Schlempe, Personal, Kühlung des Fermenters, Hemmung der Hefe durch angereicherte Nichtzucker. Erlöse aus Trockenhefe und CO₂ nur, wenn ein Preis gesetzt ist (Standard 0 €).</p>
   </div></details>
 </div></section>
@@ -470,18 +472,18 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
 <div id="tip" role="tooltip"></div>
 
 <script>/*
- * NGEC Prozesssimulation — модель завода биоэтанола на JavaScript (шаг 2).
+ * NGEC Prozesssimulation — Modell der Bioethanol-Anlage in JavaScript (Schritt 2).
  *
- * Это порт ngec_model.py 1:1. Каждая функция повторяет Python в том же
- * порядке арифметических операций, поэтому числа совпадают до последних
- * знаков. Проверка: node test_ngec.js (сравнение с reference.json из Python).
+ * 1:1-Übertragung von ngec_model.py. Jede Funktion rechnet wie in Python, in derselben
+ * Reihenfolge der Rechenoperationen; deshalb stimmen die Zahlen bis auf die letzten
+ * Stellen überein. Prüfung: node test_ngec.js (Vergleich mit reference.json aus Python).
  *
- * Основа: документ «Prozesssimulation NGEC: перевод листка, формулы и ответы».
- * Номера формул (Gl. 3.xx) — Chmiel, гл. 3; номера потоков 1–13 — по Fließbild.
- * Единицы: масса kg, объём m³, время h, деньги €.
- * Метки у чисел: (R) литература, (M) измерено, (A) допущение.
+ * Grundlage: Dokument „Prozesssimulation NGEC: Übersetzung des Aufgabenblatts, Formeln und Antworten“.
+ * Formelnummern (Gl. 3.xx) aus Chmiel, Kap. 3; Stromnummern 1–13 nach dem Fließbild.
+ * Einheiten: Masse kg, Volumen m³, Zeit h, Geld €.
+ * Kennzeichnung der Zahlen: (R) Literatur, (M) gemessen, (A) Annahme.
  *
- * Работает и в браузере (глобальный объект NGEC), и в Node (require).
+ * Läuft im Browser (globales Objekt NGEC) und in Node (require).
  */
 (function (root, factory) {
   const api = factory();
@@ -491,21 +493,21 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
   "use strict";
 
   // -------------------------------------------------------------------------
-  // Константы стехиометрии (2.3.5, «Корреляция для CO2»)
+  // Stöchiometrische Konstanten (2.3.5, „Korrelation für CO2“)
   // -------------------------------------------------------------------------
   const M_GLC = 180.156, M_SUC = 342.297, M_ETOH = 46.069, M_CO2 = 44.009; // g/mol (R)
   const Y_PS_GLC = 2 * M_ETOH / M_GLC;  // 0,511 kg EtOH / kg Glukose (R)
   const Y_PS_SUC = 4 * M_ETOH / M_SUC;  // 0,538 kg EtOH / kg Saccharose (R)
   const Y_CP = M_CO2 / M_ETOH;          // 0,955 kg CO2 / kg EtOH (R)
 
-  const W_D = { 95: 0.924, 80: 0.735 };   // массовая доля этанола в дистилляте (R)
-  const S_STEAM = { 95: 2.5, 80: 1.5 };   // kg пара / kg этанола (95: R, 80: A)
+  const W_D = { 95: 0.924, 80: 0.735 };   // Massenanteil Ethanol im Destillat (R)
+  const S_STEAM = { 95: 2.5, 80: 1.5 };   // kg Dampf / kg Ethanol (95: R, 80: A)
 
-  const COMPS = ["S", "W", "X", "P", "C", "N"]; // сахар, вода, дрожжи, этанол, CO2, несахара
+  const COMPS = ["S", "W", "X", "P", "C", "N"]; // Zucker, Wasser, Hefe, Ethanol, CO2, Nichtzucker
 
   // -------------------------------------------------------------------------
-  // Сумма как в Python ≥ 3.12: sum() по float — компенсированное суммирование
-  // Ноймайера (CPython, bltinmodule.c). Так суммы совпадают побитово.
+  // Summe wie in Python ≥ 3.12: sum() über float nutzt die kompensierte Summation
+  // nach Neumaier (CPython, bltinmodule.c). So stimmen die Summen bitgenau überein.
   // -------------------------------------------------------------------------
   function pysum(arr) {
     if (arr.length === 0) return 0;
@@ -523,77 +525,77 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
   }
 
   // -------------------------------------------------------------------------
-  // Параметры (значения по умолчанию — из документа, как Params в Python)
+  // Parameter (Standardwerte aus dem Dokument, wie Params in Python)
   // -------------------------------------------------------------------------
   const DEFAULTS = Object.freeze({
-    substrate: "glucose",   // "glucose" (A, B) или "molasses" (C, D)
-    purity: 95,             // об.% в дистилляте: 95 или 80
-    // цель производства (2.4.1)
-    m_P10: 12500.0,         // kg/h чистого этанола в дистилляте (A: 100 000 t/a)
+    substrate: "glucose",   // "glucose" (A, B) oder "molasses" (C, D)
+    purity: 95,             // Vol.-% im Destillat: 95 oder 80
+    // Produktionsziel (2.4.1)
+    m_P10: 12500.0,         // kg/h reines Ethanol im Destillat (A: 100 000 t/a)
     hours: 8000.0,          // h/a (A)
-    // кинетика (2.4.4)
+    // Kinetik (2.4.4)
     mu_max: 0.427,          // 1/h (R, Bazua–Wilke 1990)
     K_S: 0.245,             // kg/m³ (R)
-    Y_XS_mu: 0.84,          // kg/kg истинный выход (A)
-    Y_PX: 4.5,              // kg этанола / kg дрожжей (A)
-    m_S: 0.0,               // 1/h поддержание, по листку 0
-    inhibition: false,      // торможение этанолом (по умолчанию выкл.)
+    Y_XS_mu: 0.84,          // kg/kg wahre Ausbeute (A)
+    Y_PX: 4.5,              // kg Ethanol / kg Hefe (A)
+    m_S: 0.0,               // 1/h Erhaltungsstoffwechsel, laut Aufgabenblatt 0
+    inhibition: false,      // Ethanolhemmung (Standard: aus)
     cP_max: 101.6,          // kg/m³ (R)
     n_inh: 1.95,            // – (R)
-    // режим (управляющие величины)
+    // Betrieb (Stellgrößen)
     D: 0.1,                 // 1/h (A)
-    c_SF: 100.0,            // kg/m³ сахара в подаче (A)
-    // разделение (2.4.2, 2.4.5, 2.3.4)
-    xi: 0.04,               // Split-фактор (A)
+    c_SF: 100.0,            // kg/m³ Zucker im Zulauf (A)
+    // Trennung (2.4.2, 2.4.5, 2.3.4)
+    xi: 0.04,               // Split-Faktor (A)
     eta: 0.995,             // Kopfausbeute (A)
-    psi: 0.5,               // доля Purge от потока из куба (A)
-    R1: true,               // пары сушки -> колонна
-    R2: true,               // вода из куба -> смеситель
-    // состав мелассы (A)
-    x_S_mel: 0.45,          // доля сахара
-    x_W_mel: 0.20,          // доля воды (остальное — несахара)
-    // энергия и CO2 пара (2.4.7, 2.7.1)
-    dh_V: 2.16,             // MJ/kg пара (R/A)
-    co2_per_steam: 0.77 * 0.202, // t CO2 / t пара (R/A)
-    // цены (таблица 2)
+    psi: 0.5,               // Anteil Purge am Sumpfstrom (A)
+    R1: true,               // Brüden der Trocknung -> Kolonne
+    R2: true,               // Sumpfwasser -> Mischer
+    // Zusammensetzung der Melasse (A)
+    x_S_mel: 0.45,          // Zuckeranteil
+    x_W_mel: 0.20,          // Wasseranteil (Rest: Nichtzucker)
+    // Energie und CO2 des Dampfes (2.4.7, 2.7.1)
+    dh_V: 2.16,             // MJ/kg Dampf (R/A)
+    co2_per_steam: 0.77 * 0.202, // t CO2 / t Dampf (R/A)
+    // Preise (Tabelle 2)
     eur_per_usd: 0.874,     // €/USD (A)
-    p_glc_usd_t: 703.0,     // USD/t (R), отнесено к t сахара (A)
-    p_mel_t: 223.71,        // €/t мелассы (R)
-    p_EtOH95: 805.0 / 789.0, // €/kg этанола (R)
-    disc80: 0.8,            // цена 80 об.% = 0,8 · цены 95 об.% (A)
-    p_steam_t: 79.0,        // €/t пара (R/A)
+    p_glc_usd_t: 703.0,     // USD/t (R), auf t Zucker bezogen (A)
+    p_mel_t: 223.71,        // €/t Melasse (R)
+    p_EtOH95: 805.0 / 789.0, // €/kg Ethanol (R)
+    disc80: 0.8,            // Preis 80 Vol.-% = 0,8 · Preis 95 Vol.-% (A)
+    p_steam_t: 79.0,        // €/t Dampf (R/A)
     p_water_m3: 4.0,        // €/m³ (R)
     p_co2_t: 88.0,          // €/t CO2 (R)
-    include_co2_cost: false, // 2.7.2 опционально
-    p_yeast_t: 0.0,         // €/t сухих дрожжей (поток 7) при продаже как корм (A)
-    p_co2_sale_t: 0.0,      // €/t CO2 брожения при продаже, нетто (A)
+    include_co2_cost: false, // 2.7.2 optional
+    p_yeast_t: 0.0,         // €/t Trockenhefe (Strom 7) als Futter; Standard 0, Marktwert ≈ 300 €/t (R/A)
+    p_co2_sale_t: 0.0,      // €/t CO2 der Gärung, netto; Standard 0; Rohgas ≈ 20 €/t, eigene Verflüssigung ≈ 145 €/t (R/A)
     rho_W: 1000.0,          // kg/m³
-    // удержание клеток мембранным модулем (Gl. 3.34–3.41, Abb. 3.7b)
-    retention: false,       // возврат клеток из модуля в ферментер
-    alpha: 0.25,            // Rücklaufverhältnis F_X,R / F_in (A, пример из документа)
-    r_XX: 3.0,              // c_X,X / c_X (A, пример из документа)
-    // инвестиции в ферментер
+    // Zellrückhaltung durch das Membranmodul (Gl. 3.34–3.41, Abb. 3.7b)
+    retention: false,       // Rückführung der Zellen vom Modul in den Fermenter
+    alpha: 0.25,            // Rücklaufverhältnis F_X,R / F_in (A, Beispiel aus dem Dokument)
+    r_XX: 3.0,              // c_X,X / c_X (A, Beispiel aus dem Dokument)
+    // Investition Fermenter
     include_capex: true,
-    C_ref_usd: 844000.0 + 52500.0, // USD ёмкость 1 Mgal + мешалка (R: NREL Humbird 2011)
+    C_ref_usd: 844000.0 + 52500.0, // USD Behälter 1 Mgal + Rührwerk (R: NREL Humbird 2011)
     V_ref: 3785.0,          // m³ (R)
-    V_max: 3785.0,          // m³ самая большая ёмкость (R/A)
-    n_scale: 0.6,           // правило 0,6 (R)
-    BM: 1.5,                // коэффициент монтажа (R: NREL)
+    V_max: 3785.0,          // m³ größter Behälter (R/A)
+    n_scale: 0.6,           // 0,6-Regel (R)
+    BM: 1.5,                // Montagefaktor (R: NREL)
     CEPCI_ref: 521.9,       // (R)
     CEPCI_now: 797.9,       // CEPCI 2023 (R)
     i_rate: 0.10,           // 10 %/a (R: NREL)
     n_years: 30.0,          // 30 a (R: NREL)
-    // экология (2.7, расширение: ПГ на MJ по RED II)
+    // Ökologie (2.7, Erweiterung: THG je MJ nach RED II)
     LHV_EtOH: 27.0,         // MJ/kg (R: RED II)
-    E_F: 94.0,              // g CO2eq/MJ ископаемый эталон (R)
-    e_ec: 9.6,              // g/MJ выращивание свёклы (R/A)
-    e_td: 2.3,              // g/MJ транспорт (R)
-    ef_gas: 0.202,          // t CO2/MWh газа (R)
-    dry_MJ_kg: 3.0,         // MJ газа на kg испарённого (A)
-    el_kWh_t: 300.0,        // kWh/t этанола (R/A)
+    E_F: 94.0,              // g CO2-Äq./MJ fossiler Vergleichswert (R)
+    e_ec: 9.6,              // g/MJ Anbau Zuckerrübe (R/A)
+    e_td: 2.3,              // g/MJ Transport (R)
+    ef_gas: 0.202,          // t CO2/MWh Gas (R)
+    dry_MJ_kg: 3.0,         // MJ Gas je kg Verdampftes (A)
+    el_kWh_t: 300.0,        // kWh/t Ethanol (R/A)
     ef_el: 0.363,           // kg CO2/kWh Strommix 2024 (R: UBA)
-    ccr: 0.0,               // доля CO2 брожения, сжижаемая (A)
-    el_ccr: 0.1,            // kWh/kg сжиженного CO2 (A)
+    ccr: 0.0,               // Anteil des Gärungs-CO2, der verflüssigt wird (A)
+    el_ccr: 0.1,            // kWh/kg verflüssigtes CO2 (A)
   });
 
   function params(over) {
@@ -608,7 +610,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     return p.substrate === "glucose" ? Y_PS_GLC : Y_PS_SUC;
   }
 
-  /** Gl. 3.39: µ = D · β, β = 1 + α · (1 − c_X,X / c_X). Без возврата β = 1 (Gl. 3.20). */
+  /** Gl. 3.39: µ = D · β, β = 1 + α · (1 − c_X,X / c_X). Ohne Rückführung β = 1 (Gl. 3.20). */
   function beta(p) {
     return p.retention ? 1.0 + p.alpha * (1.0 - p.r_XX) : 1.0;
   }
@@ -618,7 +620,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     C: ["molasses", 80], D: ["molasses", 95],
   };
 
-  /** Сценарии A–D из таблицы 1 листка. */
+  /** Szenarien A–D aus Tabelle 1 des Aufgabenblatts. */
   function scenario(name, over) {
     const base = SCENARIOS[name];
     if (!base) throw new Error("Unbekanntes Szenario: " + name);
@@ -626,17 +628,17 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
   }
 
   // -------------------------------------------------------------------------
-  // Ферментер (Формулы I/II)
+  // Fermenter (Formeln I/II)
   // -------------------------------------------------------------------------
-  /** Monod (+ по желанию торможение этанолом, 2.3.6), минус поддержание (Gl. 3.21). */
+  /** Monod (+ optional Ethanolhemmung, 2.3.6), minus Erhaltung (Gl. 3.21). */
   function monod(p, c_S, c_P) {
     let f = 1.0;
     if (p.inhibition) f = Math.pow(Math.max(0.0, 1.0 - c_P / p.cP_max), p.n_inh);
     return p.mu_max * c_S / (p.K_S + c_S) * f - p.m_S * p.Y_XS_mu;
   }
 
-  /** Знаменатель дополненного Pirt с возвратом клеток:
-   *  c_X = (c_SF − c_S) / [β/Y_XS,mu + β·Y_PX/Y_PS + m_S/D]. Без возврата β = 1. */
+  /** Nenner der erweiterten Pirt-Gleichung mit Zellrückführung:
+   *  c_X = (c_SF − c_S) / [β/Y_XS,mu + β·Y_PX/Y_PS + m_S/D]. Ohne Rückführung β = 1. */
   function denom(p) {
     const b = beta(p);
     return b * (1.0 / p.Y_XS_mu) + b * (p.Y_PX / Y_PS(p)) + p.m_S / p.D;
@@ -649,38 +651,38 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     }
   }
 
-  /** Стационар CSTR. Без возврата µ = D (Gl. 3.20), с возвратом µ = β·D (Gl. 3.39).
-   *  c_PF — этанол в подаче (из рецикла R2). */
+  /** Stationärer CSTR. Ohne Rückführung µ = D (Gl. 3.20), mit Rückführung µ = β·D (Gl. 3.39).
+   *  c_PF: Ethanol im Zulauf (aus dem Rücklauf R2). */
   function fermenter(p, c_PF) {
     if (c_PF === undefined) c_PF = 0.0;
     const b = beta(p);
     if (b <= 0.0) throw new RetentionError();
     const mu = b * p.D;
     const c_P_of = (c_S) => {
-      const c_X = (p.c_SF - c_S) / denom(p);   // шаг 3
-      return c_PF + p.Y_PX * (b * c_X);        // шаг 4 (+ этанол из подачи)
+      const c_X = (p.c_SF - c_S) / denom(p);   // Schritt 3
+      return c_PF + p.Y_PX * (b * c_X);        // Schritt 4 (+ Ethanol aus dem Zulauf)
     };
 
-    // точка вымывания: c_S = c_SF, дрожжей нет (Gl. 3.21)
+    // Auswaschpunkt: c_S = c_SF, keine Hefe (Gl. 3.21)
     if (monod(p, p.c_SF, c_PF) <= mu) {
       return { c_S: p.c_SF, c_X: 0.0, c_P: c_PF, mu: 0.0, washout: true, x_out: 0.0 };
     }
 
     let c_S;
     if (!p.inhibition) {
-      // Monod решён относительно c_S (Формулы I, шаг 4; Gl. 3.41: µ вместо D); с m_S: µ + m_S·Y
+      // Monod nach c_S aufgelöst (Formeln I, Schritt 4; Gl. 3.41: µ statt D); mit m_S: µ + m_S·Y
       const Deff = mu + p.m_S * p.Y_XS_mu;
       c_S = p.K_S * Deff / (p.mu_max - Deff);
     } else {
-      // c_S и c_P связаны -> бисекция по c_S: monod(c_S, c_P(c_S)) = µ
+      // c_S und c_P gekoppelt -> Bisektion über c_S: monod(c_S, c_P(c_S)) = µ
       let lo = 0.0, hi = p.c_SF;
       for (let i = 0; i < 200; i++) {
         const mid = 0.5 * (lo + hi);
         const lo0 = lo, hi0 = hi;
         if (monod(p, mid, c_P_of(mid)) > mu) hi = mid;
         else lo = mid;
-        // Если шаг не изменил (lo, hi), то все следующие шаги повторяют его:
-        // результат тот же, что после 200 шагов в Python, но ~в 3 раза быстрее.
+        // Ändert ein Schritt (lo, hi) nicht mehr, wiederholen alle weiteren Schritte ihn:
+        // gleiches Ergebnis wie nach 200 Schritten in Python, aber etwa dreimal schneller.
         if (lo === lo0 && hi === hi0) break;
       }
       c_S = 0.5 * (lo + hi);
@@ -691,18 +693,18 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     return { c_S: c_S, c_X: c_X, c_P: c_P, mu: mu, washout: false, x_out: x_out };
   }
 
-  /** Точка вымывания без торможения и без поддержания: µ_max·c_SF/(K_S + c_SF), с возвратом / β. */
+  /** Auswaschpunkt ohne Hemmung und ohne Erhaltung: µ_max·c_SF/(K_S + c_SF), mit Rückführung / β. */
   function Dmax(p) {
     return p.mu_max * p.c_SF / (p.K_S + p.c_SF) / beta(p);
   }
 
-  /** Максимум производительности D·c_X: D_opt = mu_max·(1 − √(K_S/(K_S + c_SF))). */
+  /** Maximale Produktivität D·c_X: D_opt = mu_max·(1 − √(K_S/(K_S + c_SF))). */
   function Dopt(p) {
     return p.mu_max * (1.0 - Math.sqrt(p.K_S / (p.K_S + p.c_SF))) / beta(p);
   }
 
   // -------------------------------------------------------------------------
-  // Весь завод с рециклами (2.3.5, 2.4.6)
+  // Gesamte Anlage mit Rückführungen (2.3.5, 2.4.6)
   // -------------------------------------------------------------------------
   function zero() {
     return { S: 0.0, W: 0.0, X: 0.0, P: 0.0, C: 0.0, N: 0.0 };
@@ -720,19 +722,19 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     }
   }
 
-  /** Расчёт «с конца»: цель m_P10 задаёт поток F. Рецикл R2 — итерацией (Tear Stream = поток 12). */
+  /** Rückwärtsrechnung: das Ziel m_P10 legt den Zulauf F fest. Rücklauf R2 iterativ (Tear Stream = Strom 12). */
   function solve(p, tol, maxit) {
     if (tol === undefined) tol = 1e-12;
     if (maxit === undefined) maxit = 1000;
     let s12 = zero();
-    let F = 300.0; // начальное приближение, m³/h
+    let F = 300.0; // Startwert, m³/h
     let it;
     for (it = 1; it <= maxit; it++) {
       const c_PF = s12.P / F;
       const fer = fermenter(p, c_PF);
       if (fer.washout) throw new WashoutError(p.D);
       const S = streams(p, F, fer, s12);
-      // Новый F из цели по этанолу: m_P10 = eta · (этанол в питании колонны)
+      // Neues F aus dem Ethanolziel: m_P10 = eta · (Ethanol im Kolonnenzulauf)
       const frac = p.R1 ? 1.0 : (1.0 - p.xi);
       const P_from_ferm_per_F = fer.c_P * frac;
       const F_new = p.m_P10 / (p.eta * P_from_ferm_per_F);
@@ -743,24 +745,24 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
       s12 = s12_new;
       if (err < tol) break;
     }
-    if (it > maxit) it = maxit; // как range() в Python: без break остаётся maxit
+    if (it > maxit) it = maxit; // wie range() in Python: ohne break bleibt maxit
     const fer = fermenter(p, s12.P / F);
     const S = streams(p, F, fer, s12);
     return new Result(p, F, fer, S, it);
   }
 
-  /** Все потоки 1–13 по компонентам, kg/h (2.3.5). S[0] не используется. */
+  /** Alle Ströme 1–13 nach Komponenten, kg/h (2.3.5). S[0] bleibt ungenutzt. */
   function streams(p, F, fer, s12) {
     const S = [null];
     for (let i = 1; i <= 13; i++) S.push(zero());
     const rho = p.rho_W;
     const YPS = Y_PS(p);
-    // поток 12 (рецикл) приходит в смеситель
+    // Strom 12 (Rücklauf) kommt in den Mischer
     S[12] = p.R2 ? Object.assign({}, s12) : zero();
-    // поток 3: подача в ферментер
-    S[3].S = F * p.c_SF;                          // сахар задан концентрацией подачи
+    // Strom 3: Zulauf zum Fermenter
+    S[3].S = F * p.c_SF;                          // Zucker über die Zulaufkonzentration festgelegt
     S[3].P = S[12].P;
-    // поток 1: субстрат
+    // Strom 1: Substrat
     S[1].S = S[3].S - S[12].S;
     if (p.substrate === "molasses") {
       const m1 = S[1].S / p.x_S_mel;              // 2.3.5 Mischer: m_1 = m_S,1 / x_S,Mel
@@ -769,32 +771,32 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     }
     S[3].N = S[1].N + S[12].N;
     S[3].W = F * rho - S[3].S - S[3].P - S[3].N;  // F = m_3 / rho_W
-    // поток 2: свежая вода
+    // Strom 2: Frischwasser
     S[2].W = S[3].W - S[1].W - S[12].W;
-    // ферментер: выход = F · c_i (m_out = V_R · D · c_i)
-    // с возвратом клеток граница баланса — «реактор + модуль» (Gl. 3.34): возврат внутри,
-    // наружу уходит прирост дрожжей β·c_X на m³ подачи; без возврата β = 1
+    // Fermenter: Austritt = F · c_i (m_out = V_R · D · c_i)
+    // mit Zellrückführung ist die Bilanzgrenze „Reaktor + Modul“ (Gl. 3.34): der Rücklauf liegt innen,
+    // nach außen geht der Hefezuwachs β·c_X je m³ Zulauf; ohne Rückführung β = 1
     S[5].S = F * fer.c_S;
     S[5].X = F * fer.x_out;
     S[5].P = F * fer.c_P;
     S[5].N = S[3].N;
-    const Y_CX = 1.0 / p.Y_XS_mu - 1.0;              // остаток «сахара на рост» -> CO2 (A)
-    const sugar_to_P = F * p.Y_PX * fer.x_out / YPS;  // сахар, ушедший в этанол
-    const sugar_maint = F * p.m_S * fer.c_X / p.D;    // сахар на поддержание (по листку 0)
+    const Y_CX = 1.0 / p.Y_XS_mu - 1.0;              // Rest des „Zuckers für das Wachstum“ -> CO2 (A)
+    const sugar_to_P = F * p.Y_PX * fer.x_out / YPS;  // Zucker, der zu Ethanol wurde
+    const sugar_maint = F * p.m_S * fer.c_X / p.D;    // Zucker für den Erhaltungsstoffwechsel (laut Aufgabenblatt 0)
     S[4].C = F * fer.x_out * (Y_CX + Y_CP * p.Y_PX) + sugar_maint; // 2.3.5 CO2
-    // вода на гидролиз сахарозы (для глюкозы = 0): замыкает баланс массы
+    // Wasser für die Hydrolyse der Saccharose (bei Glukose 0): schließt die Massenbilanz
     const r_W = sugar_to_P * (YPS * (1.0 + Y_CP) - 1.0);
     S[5].W = S[3].W - r_W;
-    // отделение клеток (Split-фактор xi)
+    // Zellabtrennung (Split-Faktor xi)
     S[6].X = S[5].X;
     for (const k of ["W", "P", "S", "N"]) {
       S[6][k] = p.xi * S[5][k];
       S[9][k] = (1.0 - p.xi) * S[5][k];
     }
-    // сушка
+    // Trocknung
     for (const k of ["X", "S", "N"]) S[7][k] = S[6][k];
     for (const k of ["W", "P"]) S[8][k] = S[6][k];
-    // дистилляция: питание = 9 (+ 8 при R1)
+    // Destillation: Zulauf = 9 (+ 8 mit R1)
     const feed = {};
     for (const k of COMPS) feed[k] = S[9][k] + (p.R1 ? S[8][k] : 0.0);
     S[10].P = p.eta * feed.P;
@@ -804,7 +806,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     S[11].W = feed.W - S[10].W;
     S[11].S = feed.S;
     S[11].N = feed.N;
-    // делитель: Purge 13 и рецикл 12
+    // Splitter: Purge 13 und Rücklauf 12
     const frac12 = p.R2 ? (1.0 - p.psi) : 0.0;
     const new12 = {};
     for (const k of COMPS) new12[k] = frac12 * S[11][k];
@@ -814,7 +816,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
   }
 
   // -------------------------------------------------------------------------
-  // Результат: аппараты, энергия, затраты (2.4.7, 2.5)
+  // Ergebnis: Apparate, Energie, Kosten (2.4.7, 2.5)
   // -------------------------------------------------------------------------
   class Result {
     constructor(p, F, fer, S, iterations) {
@@ -827,10 +829,10 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
 
     get V_R() { return this.F / this.p.D; }                         // V_R = F / D
     get m10() { return total(this.S[10]); }
-    get steam() { return S_STEAM[this.p.purity] * this.S[10].P; }   // kg/h пара
+    get steam() { return S_STEAM[this.p.purity] * this.S[10].P; }   // kg/h Dampf
     get Q() { return this.steam * this.p.dh_V; }                    // MJ/h
     get co2_total() { return this.S[4].C + this.steam * this.p.co2_per_steam; } // kg/h
-    get ghg() {   // g CO2eq/MJ по RED II; CO2 брожения биогенный, в E не входит
+    get ghg() {   // g CO2-Äq./MJ nach RED II; Gärungs-CO2 ist biogen und zählt nicht in E
       const p = this.p, S = this.S;
       const MJ = S[10].P * p.LHV_EtOH;
       const g = kg_h => kg_h * 1000.0 / MJ;
@@ -847,18 +849,18 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
       return { parts, E, saving: (p.E_F - E) / p.E_F, bio: g(S[4].C), avoided_t_a: (p.E_F - E) * MJ * p.hours / 1e6 };
     }
 
-    // возврат клеток (Gl. 3.35, 3.39)
-    get F_R() { return this.p.retention ? this.F * (1.0 + this.p.alpha) : this.F; } // m³/h в модуль
-    get c_XX() { return this.p.retention ? this.p.r_XX * this.fer.c_X : 0.0; }      // kg/m³ в возврате
+    // Zellrückführung (Gl. 3.35, 3.39)
+    get F_R() { return this.p.retention ? this.F * (1.0 + this.p.alpha) : this.F; } // m³/h ins Modul
+    get c_XX() { return this.p.retention ? this.p.r_XX * this.fer.c_X : 0.0; }      // kg/m³ im Rücklauf
 
-    /** Установленная стоимость ферментеров, € (правило 0,6; больше V_max — несколько ёмкостей). */
+    /** Installierte Kosten der Fermenter, € (0,6-Regel; über V_max mehrere Behälter). */
     get capex() {
       const p = this.p, V = this.V_R;
       const base = p.C_ref_usd * p.eur_per_usd * p.CEPCI_now / p.CEPCI_ref * p.BM;
       if (V <= p.V_max) return base * Math.pow(V / p.V_ref, p.n_scale);
       return base * Math.pow(p.V_max / p.V_ref, p.n_scale) * (V / p.V_max);
     }
-    /** Аннуитет: i·q/(q − 1), q = (1 + i)^n. */
+    /** Annuität: i·q/(q − 1), q = (1 + i)^n. */
     get crf() {
       const p = this.p;
       const q = Math.pow(1.0 + p.i_rate, p.n_years);
@@ -866,7 +868,7 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
     }
     get capex_year() { return this.capex * this.crf; } // €/a
 
-    /** Затраты, €/h (2.5). */
+    /** Kosten, €/h (2.5). */
     get costs() {
       const p = this.p, S = this.S;
       let k_sub;
@@ -877,13 +879,13 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
         "Dampf": this.steam / 1000 * p.p_steam_t,
         "Wasser": S[2].W / p.rho_W * p.p_water_m3,
       };
-      if (p.include_capex) k["Fermenter"] = this.capex_year / p.hours; // годовая доля инвестиции, €/h
-      // только CO2 брожения (CO2 пара уже в цене пара)
+      if (p.include_capex) k["Fermenter"] = this.capex_year / p.hours; // jährlicher Anteil der Investition, €/h
+      // nur CO2 der Gärung (CO2 des Dampfes steckt im Dampfpreis)
       if (p.include_co2_cost) k["CO₂"] = S[4].C / 1000 * p.p_co2_t;
       return k;
     }
 
-    /** Выручка по продуктам, €/h: этанол + по желанию сухие дрожжи и CO2. */
+    /** Erlöse nach Produkten, €/h: Ethanol + optional Trockenhefe und CO2. */
     get revenue_parts() {
       const p = this.p;
       const price = p.p_EtOH95 * (p.purity === 95 ? 1.0 : p.disc80);
@@ -933,10 +935,10 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
   }
 
   // -------------------------------------------------------------------------
-  // Оптимизатор: D и c_SF для максимальной прибыли (кнопка «Optimieren»)
-  // Тот же алгоритм, что optimize() в Python: сетка, потом поиск по координатам.
-  // Генератор отдаёт управление после каждой строки сетки и каждого шага,
-  // чтобы сайт мог рисовать прогресс и не подвешивать телефон.
+  // Optimierer: D und c_SF für maximalen Gewinn (Knopf „Optimieren“)
+  // Gleicher Algorithmus wie optimize() in Python: Gitter, dann Koordinatensuche.
+  // Der Generator gibt nach jeder Gitterzeile und jedem Schritt die Kontrolle ab,
+  // damit die Website den Fortschritt zeichnen kann und das Handy nicht hängt.
   // -------------------------------------------------------------------------
   function* optimizeGen(p, opt) {
     opt = opt || {};
@@ -1009,11 +1011,11 @@ footer{padding:28px max(16px,4vw);border-top:1px solid var(--line);font-size:14p
   }
 
   // -------------------------------------------------------------------------
-  // Проверка 1 (2.6.1): замыкание баланса массы по аппаратам и по заводу
+  // Prüfung 1 (2.6.1): Massenbilanz je Apparat und für die ganze Anlage
   // -------------------------------------------------------------------------
   function checkBalances(r) {
     const S = r.S, p = r.p;
-    const out8 = p.R1 ? 0.0 : total(S[8]); // без R1 пары уходят из системы
+    const out8 = p.R1 ? 0.0 : total(S[8]); // ohne R1 verlassen die Brüden das System
     const plant_in = total(S[1]) + total(S[2]);
     const plant_out = total(S[4]) + total(S[7]) + total(S[10]) + total(S[13]) + out8;
     const units = {
@@ -1093,8 +1095,8 @@ const SRC = {
   r_XX: ['A', 'Aufkonzentrierung c_X,X/c_X = 3, Beispiel aus dem Doc zu Gl. 3.39'],
   hours: ['A', '8000 Betriebsstunden pro Jahr'],
   prod: ['A', 'Produktionsmenge frei wählbar zwischen Zörbig (≈ 80 000 t/a) und Zeitz (≈ 316 000 t/a); Standard 100 000 t/a'],
-  p_yeast: ['A', 'Verkaufspreis der Trockenhefe als Futtermittel, nicht recherchiert; Standard 0 €/t'],
-  p_co2s: ['A', 'Netto-Erlös für verflüssigtes CO₂ der Gärung (nach Verflüssigung), nicht recherchiert; Standard 0 €/t'],
+  p_yeast: ['R', 'Futterhefe: getrocknete Hefe gleicht im Rohprotein fast Sojaextraktionsschrot (LfL Bayern); Sojaschrot 43/44 % kostete 11/2026 49,75 €/dt (Agrarmarkt Sachsen). Unsere Trockenhefe enthält 36 % Nichtzucker der Melasse, daher etwa 0,64 · 497 ≈ 300 €/t (A). Standard 0 €/t: Grundfall nur Ethanol'],
+  p_co2s: ['R', 'CO₂ als Rohgas an eine Gasefirma 5–35 $/t (Rushing, Biodiesel Magazine, Biofuels Digest), daher etwa 20 €/t (A). Flüssiges CO₂ in Deutschland Q2 2026: 219 $/t ≈ 191 €/t (IMARC), minus etwa 46 €/t für eine eigene Verflüssigung (SIAD Leopoldov: 11 Mio € für 40 000 t/a; 0,1 kWh/kg) ≈ 145 €/t netto (A). Standard 0 €/t'],
   E_F: ['R', 'Fossiler Vergleichswert 94 g CO₂-Äq./MJ, RED II (EU) 2018/2001, Anhang V C.19'],
   red65: ['R', 'Mindestens 65 % Einsparung für Anlagen ab 2021, RED II Art. 29 Abs. 10'],
   e_ec: ['R', 'Anbau Zuckerrübe 9,6 g/MJ, RED II Anhang V D, typischer Wert; für Melasse übernommen (A), für Glukose nur grobe Näherung'],
@@ -1827,6 +1829,11 @@ function drawTab() {
   $('#atab').innerHTML = '<thead><tr><th>Größe</th><th>Wert</th><th>Art</th><th>Quelle</th></tr></thead><tbody>' + A.map(([n, v, k]) => `<tr><td data-l="Größe"><b>${n}</b></td><td data-l="Wert" style="white-space:nowrap">${v}</td><td data-l="Art"><span class="tag">${SRC[k][0]}</span></td><td class="q">${SRC[k][1]}</td></tr>`).join('') + '</tbody>';
 }
 
+// ---------- Marktpreise der Nebenprodukte (Quellen: SRC p_yeast, p_co2s) ----------
+const MP = {y: 300, c: 20, c2: 145};
+$('#mpBtn').addEventListener('click', () => { setP('p_yeast_t', MP.y); setP('p_co2_sale_t', MP.c); });
+$('#mpBtn2').addEventListener('click', () => { setP('p_yeast_t', MP.y); setP('p_co2_sale_t', MP.c2); });
+
 // ---------- Ökologie ----------
 const GH = [['Anbau', 'Anbau Zuckerrübe', 'e_ec'], ['Transport', 'Transport', 'e_td'], ['Dampf', 'Dampf Destillation', 'co2s'], ['Trocknung', 'Trocknung Hefe', 'dry'], ['Strom', 'Strom', 'el'], ['CO2-Abscheidung', 'CO₂ verflüssigt', 'ccr']];
 function drawEco() {
@@ -1904,12 +1911,15 @@ function update() {
       ? `Szenario ${cur} verliert ${fmt(-r.profit_year / 1e6, 1)} Mio € pro Jahr` + (sub > revE ? ': Schon der Zucker kostet mehr, als das Ethanol einbringt.' : ': Zucker und Dampf zusammen übersteigen den Erlös.')
       : `Szenario ${cur} verdient ${fmt(r.profit_year / 1e6, 1)} Mio € pro Jahr` + (rp.Ethanol < r.cost_total ? ', aber nur dank der Nebenprodukte.' : '.');
     $('#findsub').textContent = `${SCNAME[cur]}, ${fmt(gv('prod'), 0)} t/a, D = ${fmt(st.D, 3)} h⁻¹, c_SF = ${fmt(st.c_SF, 0)} kg/m³${st.inhibition ? ', mit Ethanolhemmung' : ''}${st.retention ? ', mit Zellrückführung' : ''}. ` +
-      (cop ? `Nebenprodukte: Trockenhefe ${fmt(st.p_yeast_t, 0)} €/t, CO₂ ${fmt(st.p_co2_sale_t, 0)} €/t (Annahmen).`
+      (cop ? `Nebenprodukte: Trockenhefe ${fmt(st.p_yeast_t, 0)} €/t, CO₂ ${fmt(st.p_co2_sale_t, 0)} €/t.`
            : 'Verkauft wird nur Ethanol. Ohne Erlöse aus Nebenprodukten dreht kein Hebel des Modells das Vorzeichen; weiter unten lassen sich Trockenhefe und CO₂ verkaufen.');
     const yt = tot(r.S[7]) / 1000, ct = r.S[4].C / 1000;
     const beY = (r.cost_total - rp.Ethanol - rp['CO₂']) / yt, beC = (r.cost_total - rp.Ethanol - rp.Trockenhefe) / ct;
-    $('#copSub').textContent = `Die Anlage gibt ${fmt(yt, 1)} t/h Trockenhefe und ${fmt(ct, 1)} t/h CO₂ ab. Gewinnschwelle allein über die Hefe: ${beY > 0 ? fmt(beY, 0) + ' €/t' : 'nicht mehr nötig'}; allein über CO₂: ${beC > 0 ? fmt(beC, 0) + ' €/t' : 'nicht mehr nötig'}. Beide Preise sind nicht recherchiert (A), Standard 0 €.`;
-  } else { $('#finding').textContent = 'Keine stationäre Lösung'; $('#findsub').textContent = $('#warn').textContent; $('#copSub').textContent = ''; }
+    $('#copSub').textContent = `Die Anlage gibt ${fmt(yt, 1)} t/h Trockenhefe und ${fmt(ct, 1)} t/h CO₂ ab. Gewinnschwelle allein über die Hefe: ${beY > 0 ? fmt(beY, 0) + ' €/t' : 'nicht mehr nötig'}; allein über CO₂: ${beC > 0 ? fmt(beC, 0) + ' €/t' : 'nicht mehr nötig'}. Marktpreise: Futterhefe etwa ${MP.y} €/t, CO₂ als Rohgas etwa ${MP.c} €/t, selbst verflüssigt etwa ${MP.c2} €/t netto. Standard 0 €: Der Grundfall verkauft wie in der Aufgabe nur Ethanol.`;
+    const byNow = rp.Trockenhefe + rp['CO₂'], pAt = (y, c) => r.profit_year + (y * yt + c * ct - byNow) * st.hours;
+    const sgn = v => (v < 0 ? '−' : '+') + fmt(Math.abs(v) / 1e6, 1) + ' Mio €/a';
+    $('#mpInfo').textContent = `Mit Marktpreisen (Hefe ${MP.y} €/t, CO₂-Rohgas ${MP.c} €/t): ${sgn(pAt(MP.y, MP.c))}. Mit eigener Verflüssigung (${MP.c2} €/t netto): ${sgn(pAt(MP.y, MP.c2))}.`;
+  } else { $('#finding').textContent = 'Keine stationäre Lösung'; $('#findsub').textContent = $('#warn').textContent; $('#copSub').textContent = ''; $('#mpInfo').textContent = ''; }
   for (const id of Object.keys(DRAW)) dirty.add(id);
   drawVisible();
   firstRun = false;
